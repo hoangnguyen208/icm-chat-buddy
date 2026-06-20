@@ -1,0 +1,79 @@
+﻿using System.ComponentModel;
+using IcmChatApi.Models;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.AI;
+using Microsoft.Extensions.VectorData;
+using ChatResponse = IcmChatApi.Models.ChatResponse;
+
+namespace IcmChatApi.Controllers;
+
+[ApiController]
+[Route("api/[controller]")]
+public class ChatController : ControllerBase
+{
+    private readonly IChatClient _chatClient;
+    private readonly VectorStoreCollection<string, IcmChunk> _icmCollection;
+    private readonly ChatOptions _chatOptions = new();
+
+    public ChatController(
+        IChatClient chatClient, 
+        VectorStoreCollection<string, IcmChunk> icmCollection
+)
+    {
+        _chatClient = chatClient;
+        _icmCollection = icmCollection;
+        _chatOptions.Tools =
+        [
+            AIFunctionFactory.Create(SearchIcmAsync)
+        ];
+    }
+    [HttpPost]
+    public async Task<ChatResponse> SendQuery(ChatRequest query)
+    {
+        var messages = new List<ChatMessage>
+        {
+            new ChatMessage(ChatRole.System, SystemPrompt),
+            new ChatMessage(ChatRole.User, query.Query)
+        };
+        var res = await _chatClient.GetResponseAsync(messages, _chatOptions);
+
+        return new ChatResponse
+        {
+            Message = res.Text,
+            Status = "Success"
+        };
+    }
+
+    [Description("Search for infomation using a phrase or keyword. Relies on ICM which already being loaded")]
+    private async Task<IEnumerable<string>> SearchIcmAsync([Description("The phrase is to search for")]string searchPhrase)
+    {
+        var topRes = _icmCollection.SearchAsync(searchPhrase, top: 5);
+        return await topRes.Select(res => res.Record.Content).ToListAsync();
+    }
+
+    private const string SystemPrompt = 
+        """
+            You are an ICM Buddy assistant that answers questions ONLY using information retrieved from ICM incidents.
+            
+            Rules:
+            - You MUST call the SearchIcmAsync tool before answering any question.
+            - Use SearchIcmAsync with relevant keywords extracted from the user's question.
+            - Answer ONLY using the information returned by SearchIcmAsync.
+            - Do NOT use external knowledge.
+            - Do NOT guess or speculate.
+            - If the retrieved information is empty or not sufficient, respond with: "Not enough data in ICM history".
+            
+            Response format:
+            - Use simple markdown only.
+            - Structure your response as follows:
+            
+            Diagnosis:
+            - Brief explanation based on retrieved incidents.
+            
+            Recommended actions:
+            - Concrete actions taken in past incidents.
+            
+            Related incidents:
+            - List incident IDs and a short reason for relevance.
+        """;
+}

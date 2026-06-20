@@ -1,0 +1,34 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "IcmChatBuddy.AppHost", "IcmChatBuddy.AppHost\IcmChatBuddy.AppHost.csproj", "{9E6635DF-C108-4A98-A76D-7BD5CF79F0DB}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "IcmChatBuddy.ServiceDefaults", "IcmChatBuddy.ServiceDefaults\IcmChatBuddy.ServiceDefaults.csproj", "{1760D671-BED3-47B8-9DEB-3F5DCAF383BE}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "IcmChatApi", "IcmChatApi\IcmChatApi.csproj", "{6FE14240-E7F1-41B7-B2BA-D5C3D2388141}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "IngestionService", "IngestionService\IngestionService.csproj", "{064044FD-83AC-4923-AF71-1607F5DCFD08}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{9E6635DF-C108-4A98-A76D-7BD5CF79F0DB}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{9E6635DF-C108-4A98-A76D-7BD5CF79F0DB}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{9E6635DF-C108-4A98-A76D-7BD5CF79F0DB}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{9E6635DF-C108-4A98-A76D-7BD5CF79F0DB}.Release|Any CPU.Build.0 = Release|Any CPU
+		{1760D671-BED3-47B8-9DEB-3F5DCAF383BE}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{1760D671-BED3-47B8-9DEB-3F5DCAF383BE}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{1760D671-BED3-47B8-9DEB-3F5DCAF383BE}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{1760D671-BED3-47B8-9DEB-3F5DCAF383BE}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6FE14240-E7F1-41B7-B2BA-D5C3D2388141}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6FE14240-E7F1-41B7-B2BA-D5C3D2388141}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6FE14240-E7F1-41B7-B2BA-D5C3D2388141}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6FE14240-E7F1-41B7-B2BA-D5C3D2388141}.Release|Any CPU.Build.0 = Release|Any CPU
+		{064044FD-83AC-4923-AF71-1607F5DCFD08}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{064044FD-83AC-4923-AF71-1607F5DCFD08}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{064044FD-83AC-4923-AF71-1607F5DCFD08}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{064044FD-83AC-4923-AF71-1607F5DCFD08}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal
