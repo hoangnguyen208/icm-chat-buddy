@@ -8,8 +8,19 @@ var builder = WebApplication.CreateBuilder(args);
 builder.AddServiceDefaults();
 var sqlConnectionString = builder.Configuration.GetConnectionString("vector-store") ?? throw new InvalidOperationException("Vector store connection string not found"); 
 builder.Services.AddSqliteCollection<string, IcmChunk>("data-ice-chunks", sqlConnectionString);
-builder.AddOllamaApiClient("chat").AddChatClient().UseFunctionInvocation();
-builder.AddOllamaApiClient("embeddings").AddEmbeddingGenerator();
+
+builder.AddRedisDistributedCache("cache");
+
+builder
+    .AddOllamaApiClient("chat")
+    .AddChatClient()
+    .UseFunctionInvocation()
+    .UseDistributedCache()
+    .UseOpenTelemetry(configure: c => c.EnableSensitiveData = builder.Environment.IsDevelopment());
+builder
+    .AddOllamaApiClient("embeddings")
+    .AddEmbeddingGenerator()
+    .UseOpenTelemetry(configure: c => c.EnableSensitiveData = builder.Environment.IsDevelopment());
 
 builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi

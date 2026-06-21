@@ -6,6 +6,8 @@ var embeddings = ollama.AddModel("embeddings", "all-minilm");
 
 var vectorStore = builder.AddSqlite("vector-store");
 
+var cache = builder.AddRedis("cache").WithDbGate();
+
 // builder.AddContainer("open-webui", "ghcr.io/open-webui/open-webui", "main")
 //     .WithHttpEndpoint(targetPort: 8080, name: "http")
 //     .WithContainerRuntimeArgs("-p", "3000:8080")
@@ -19,9 +21,11 @@ builder.AddProject<Projects.IcmChatApi>("IcmChatApi")
     .WithReference(chatModel)
     .WithReference(vectorStore)
     .WithReference(embeddings)
+    .WithReference(cache)
     .WaitFor(chatModel)
     .WaitFor(vectorStore)
-    .WaitFor(embeddings);
+    .WaitFor(embeddings)
+    .WaitFor(cache);
 
 builder.AddProject<Projects.IngestionService>("ingestionService")
     .WithReference(embeddings)

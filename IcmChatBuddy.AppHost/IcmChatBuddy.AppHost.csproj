@@ -16,6 +16,7 @@
     <ItemGroup>
       <PackageReference Include="Aspire.Hosting.AppHost" Version="13.4.5" />
       <PackageReference Include="CommunityToolkit.Aspire.Hosting.Ollama" Version="13.4.0" />
+      <PackageReference Include="CommunityToolkit.Aspire.Hosting.Redis.Extensions" Version="13.4.0" />
       <PackageReference Include="CommunityToolkit.Aspire.Hosting.Sqlite" Version="13.4.0" />
     </ItemGroup>
 
