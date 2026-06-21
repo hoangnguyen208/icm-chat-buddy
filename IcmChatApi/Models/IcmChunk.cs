@@ -12,6 +12,6 @@ public class IcmChunk
     public string? Context { get; set; }
     [VectorStoreData]
     public required string DocumentId { get; set; }
-    [VectorStoreVector(384, DistanceFunction = DistanceFunction.CosineDistance)] 
-    public string? Embedding { get; }
+    [VectorStoreVector(384)] 
+    public float[]? Embedding { get; }
 }

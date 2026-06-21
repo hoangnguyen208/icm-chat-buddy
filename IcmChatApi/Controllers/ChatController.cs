@@ -28,20 +28,31 @@ public class ChatController : ControllerBase
         ];
     }
     [HttpPost]
-    public async Task<ChatResponse> SendQuery(ChatRequest query)
+    public async Task<ActionResult<ChatResponse>> SendQuery(ChatRequest query)
     {
-        var messages = new List<ChatMessage>
+        try
         {
-            new ChatMessage(ChatRole.System, SystemPrompt),
-            new ChatMessage(ChatRole.User, query.Query)
-        };
-        var res = await _chatClient.GetResponseAsync(messages, _chatOptions);
+            var messages = new List<ChatMessage>
+            {
+                new ChatMessage(ChatRole.System, SystemPrompt),
+                new ChatMessage(ChatRole.User, query.Query)
+            };
+            var res = await _chatClient.GetResponseAsync(messages, _chatOptions);
 
-        return new ChatResponse
+            return Ok(new ChatResponse
+            {
+                Message = res.Text,
+                Status = "Success"
+            });
+        }
+        catch (OperationCanceledException)
         {
-            Message = res.Text,
-            Status = "Success"
-        };
+            return StatusCode(StatusCodes.Status499ClientClosedRequest);
+        }
+        catch (Exception ex)
+        {
+            return Problem(ex.Message, statusCode: StatusCodes.Status500InternalServerError);
+        }
     }
 
     [Description("Search for infomation using a phrase or keyword. Relies on ICM which already being loaded")]
