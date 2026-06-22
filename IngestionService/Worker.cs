@@ -11,7 +11,8 @@ public class Worker(
     ILoggerFactory loggerFactory, 
     ILogger<Worker> logger, 
     IEmbeddingGenerator<string, Embedding<float>> embeddingGenerator,
-    VectorStore vectorStore
+    VectorStore vectorStore,
+    IConfiguration configuration
     ) : BackgroundService
 {
     private const string TrackingFilePath = "tracking.txt";
@@ -35,7 +36,7 @@ public class Worker(
             using var vectorStoreWriter = new VectorStoreWriter<string>(vectorStore, 384, new VectorStoreWriterOptions
             {
                 CollectionName = "data-ice-chunks",
-                DistanceFunction = DistanceFunction.CosineDistance,
+                DistanceFunction = configuration.GetValue<string>("vectorFunction"),
                 IncrementalIngestion =  true
             });
 

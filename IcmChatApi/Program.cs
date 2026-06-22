@@ -6,21 +6,36 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.AddServiceDefaults();
-var sqlConnectionString = builder.Configuration.GetConnectionString("vector-store") ?? throw new InvalidOperationException("Vector store connection string not found"); 
-builder.Services.AddSqliteCollection<string, IcmChunk>("data-ice-chunks", sqlConnectionString);
 
-builder.AddRedisDistributedCache("cache");
-
-builder
-    .AddOllamaApiClient("chat")
-    .AddChatClient()
-    .UseFunctionInvocation()
-    .UseDistributedCache()
-    .UseOpenTelemetry(configure: c => c.EnableSensitiveData = builder.Environment.IsDevelopment());
 builder
     .AddOllamaApiClient("embeddings")
     .AddEmbeddingGenerator()
     .UseOpenTelemetry(configure: c => c.EnableSensitiveData = builder.Environment.IsDevelopment());
+builder.AddRedisDistributedCache("cache");
+
+bool useAzure = builder.Configuration.GetValue<bool>("useAzure");
+if (!useAzure)
+{
+    var sqlConnectionString = builder.Configuration.GetConnectionString("vector-store") ?? throw new InvalidOperationException("Vector store connection string not found"); 
+    builder.Services.AddSqliteCollection<string, IcmChunk>("data-ice-chunks", sqlConnectionString);   
+    
+    builder
+        .AddOllamaApiClient("chat")
+        .AddChatClient()
+        .UseFunctionInvocation()
+        .UseDistributedCache()
+        .UseOpenTelemetry(configure: c => c.EnableSensitiveData = builder.Environment.IsDevelopment());
+}
+else
+{
+    builder.AddAzureSearchClient("azure-search");
+    builder.Services.AddAzureSearchCollection("data-ice-chunks").AddOpenTelemetry();
+    builder.AddAzureChatCompletionsClient("foundry")
+        .AddChatClient("gpt-5.2-chat")
+        .UseFunctionInvocation()
+        .UseDistributedCache()
+        .UseOpenTelemetry(configure: c => c.EnableSensitiveData = builder.Environment.IsDevelopment());
+}
 
 builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
