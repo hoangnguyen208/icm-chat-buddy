@@ -8,7 +8,10 @@ var builder = Host.CreateApplicationBuilder(args);
 builder.AddServiceDefaults();
 
 builder
-    .AddOllamaApiClient("embeddings")
+    .AddOllamaApiClient("embeddings", configureSettings: s =>
+    {
+        s.DisableTracing = true;
+    })
     .AddEmbeddingGenerator()
     .UseOpenTelemetry(configure: c => c.EnableSensitiveData = builder.Environment.IsDevelopment());
 bool useAzure = builder.Configuration.GetValue<bool>("useAzure");

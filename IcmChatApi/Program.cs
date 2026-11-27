@@ -8,7 +8,10 @@ var builder = WebApplication.CreateBuilder(args);
 builder.AddServiceDefaults();
 
 builder
-    .AddOllamaApiClient("embeddings")
+    .AddOllamaApiClient("embeddings", configureSettings: s =>
+    {
+        s.DisableTracing = true;
+    })
     .AddEmbeddingGenerator()
     .UseOpenTelemetry(configure: c => c.EnableSensitiveData = builder.Environment.IsDevelopment());
 builder.AddRedisDistributedCache("cache");
@@ -20,7 +23,10 @@ if (!useAzure)
     builder.Services.AddSqliteCollection<string, IcmChunk>("data-ice-chunks", sqlConnectionString);   
     
     builder
-        .AddOllamaApiClient("chat")
+        .AddOllamaApiClient("chat", configureSettings: s =>
+        {
+            s.DisableTracing = true;
+        })
         .AddChatClient()
         .UseFunctionInvocation()
         .UseDistributedCache()
