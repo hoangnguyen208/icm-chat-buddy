@@ -14,17 +14,18 @@ public class ChatController : ControllerBase
     private readonly IChatClient _chatClient;
     private readonly VectorStoreCollection<string, IcmChunk> _icmCollection;
     private readonly ChatOptions _chatOptions = new();
+    private const string SearchToolName = "search_icm";
 
     public ChatController(
         IChatClient chatClient, 
         VectorStoreCollection<string, IcmChunk> icmCollection
-)
+    )
     {
         _chatClient = chatClient;
         _icmCollection = icmCollection;
         _chatOptions.Tools =
         [
-            AIFunctionFactory.Create(SearchIcmAsync)
+            AIFunctionFactory.Create(SearchIcmAsync, SearchToolName)
         ];
     }
     [HttpPost]
@@ -56,20 +57,25 @@ public class ChatController : ControllerBase
     }
 
     [Description("Search for infomation using a phrase or keyword. Relies on ICM which already being loaded")]
-    private async Task<IEnumerable<string>> SearchIcmAsync([Description("The phrase is to search for")]string searchPhrase)
+    private async Task<IEnumerable<IcmSearchResult>> SearchIcmAsync([Description("The phrase is to search for")]string searchPhrase)
     {
         var topRes = _icmCollection.SearchAsync(searchPhrase, top: 5);
-        return await topRes.Select(res => res.Record.Content).ToListAsync();
+        return await topRes.Select(res => new IcmSearchResult(
+            Path.GetFileNameWithoutExtension(res.Record.DocumentId), 
+            res.Score,
+            res.Record.Content,
+            res.Record.Context
+        )).ToListAsync();
     }
 
     private const string SystemPrompt = 
-        """
+        $"""
             You are an ICM Buddy assistant that answers questions ONLY using information retrieved from ICM incidents.
             
             Rules:
-            - You MUST call the SearchIcmAsync tool before answering any question.
-            - Use SearchIcmAsync with relevant keywords extracted from the user's question.
-            - Answer ONLY using the information returned by SearchIcmAsync.
+            - You MUST call the {SearchToolName} tool before answering any question.
+            - Use {SearchToolName} with relevant keywords extracted from the user's question.
+            - Answer ONLY using the information returned by {SearchToolName}.
             - Do NOT use external knowledge.
             - Do NOT guess or speculate.
             - If the retrieved information is empty or not sufficient, respond with: "Not enough data in ICM history".
