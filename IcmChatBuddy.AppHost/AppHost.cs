@@ -4,6 +4,7 @@ using Microsoft.Extensions.VectorData;
 var builder = DistributedApplication.CreateBuilder(args);
 
 bool isDev = builder.Environment.IsDevelopment();
+string useAzure = (!isDev).ToString();
 
 string vectorFunction = isDev ? DistanceFunction.CosineDistance : DistanceFunction.CosineSimilarity;
 
@@ -21,7 +22,7 @@ if (isDev)
         .WithReference(vectorStore)
         .WithReference(embeddings)
         .WithReference(cache)
-        .WithEnvironment("useAzure", isDev.ToString())
+        .WithEnvironment("useAzure", useAzure)
         .WaitFor(chatModel)
         .WaitFor(vectorStore)
         .WaitFor(embeddings)
@@ -31,7 +32,7 @@ if (isDev)
         .WithReference(embeddings)
         .WithReference(vectorStore)
         .WithEnvironment("vectorFunction", vectorFunction)
-        .WithEnvironment("useAzure", isDev.ToString())
+        .WithEnvironment("useAzure", useAzure)
         .WaitFor(embeddings)
         .WaitFor(vectorStore);
 }
@@ -48,7 +49,7 @@ else
         .WithReference(embeddings)
         .WithReference(cache)
         .WithReference(azureSearch)
-        .WithEnvironment("useAzure", isDev.ToString())
+        .WithEnvironment("useAzure", useAzure)
         .WaitFor(foundry)
         .WaitFor(embeddings)
         .WaitFor(cache)
@@ -58,7 +59,7 @@ else
         .WithReference(embeddings)
         .WithReference(azureSearch)
         .WithEnvironment("vectorFunction", vectorFunction)
-        .WithEnvironment("useAzure", isDev.ToString())
+        .WithEnvironment("useAzure", useAzure)
         .WaitFor(embeddings)
         .WaitFor(azureSearch);
 }
