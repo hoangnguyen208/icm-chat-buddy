@@ -1,4 +1,5 @@
 using IcmChatApi.Extensions;
+using IcmChatApi.Incidents;
 using IcmChatApi.Models;
 using Microsoft.Extensions.AI;
 
@@ -47,6 +48,7 @@ builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 builder.Services.AddOllamaResilienceHandler();
+builder.Services.AddSingleton(_ => new IncidentCatalog(Path.Combine(AppContext.BaseDirectory, "Data", "incidents.json")));
 
 var app = builder.Build();
 
@@ -59,6 +61,9 @@ if (app.Environment.IsDevelopment())
         options.DocumentPath = "/openapi/v1.json";
     });
 }
+
+var catalog = app.Services.GetRequiredService<IncidentCatalog>();
+app.Logger.LogInformation("Loaded {IncidentCount} incidents from catalog", catalog.Count);
 
 app.UseHttpsRedirection();
 

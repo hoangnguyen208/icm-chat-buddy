@@ -19,6 +19,13 @@
     </ItemGroup>
 
     <ItemGroup>
+        <None Include="..\IngestionService\icm_incident_dataset\incidents.json">
+            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+            <Link>Data\incidents.json</Link>
+        </None>
+    </ItemGroup>
+
+    <ItemGroup>
       <ProjectReference Include="..\IcmChatBuddy.ServiceDefaults\IcmChatBuddy.ServiceDefaults.csproj" />
     </ItemGroup>
 
