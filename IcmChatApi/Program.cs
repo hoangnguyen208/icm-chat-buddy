@@ -1,6 +1,7 @@
 using IcmChatApi.Extensions;
 using IcmChatApi.Incidents;
 using IcmChatApi.Models;
+using IcmChatApi.Retrieval;
 using Microsoft.Extensions.AI;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -49,6 +50,7 @@ builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 builder.Services.AddOllamaResilienceHandler();
 builder.Services.AddSingleton(_ => new IncidentCatalog(Path.Combine(AppContext.BaseDirectory, "Data", "incidents.json")));
+builder.Services.AddSingleton<IncidentRetriever>();
 
 var app = builder.Build();
 

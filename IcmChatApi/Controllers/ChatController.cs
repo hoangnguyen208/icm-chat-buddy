@@ -1,9 +1,8 @@
 ﻿using System.ComponentModel;
-using IcmChatApi.Incidents;
 using IcmChatApi.Models;
+using IcmChatApi.Retrieval;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.AI;
-using Microsoft.Extensions.VectorData;
 using ChatResponse = IcmChatApi.Models.ChatResponse;
 
 namespace IcmChatApi.Controllers;
@@ -13,25 +12,20 @@ namespace IcmChatApi.Controllers;
 public class ChatController : ControllerBase
 {
     private readonly IChatClient _chatClient;
-    private readonly VectorStoreCollection<string, IcmChunk> _icmCollection;
-    private readonly IncidentCatalog _incidentCatalog;
     private readonly ILogger<ChatController> _logger;
-
+    private readonly IncidentRetriever _incidentRetriever;
     private readonly ChatOptions _chatOptions = new();
     private const string SearchToolName = "search_icm";
 
     public ChatController(
         IChatClient chatClient, 
-        VectorStoreCollection<string, IcmChunk> icmCollection,
-        IncidentCatalog incidentCatalog,
-        ILogger<ChatController> logger
+        ILogger<ChatController> logger,
+        IncidentRetriever incidentRetriever
     )
     {
         _chatClient = chatClient;
-        _icmCollection = icmCollection;
-        _incidentCatalog = incidentCatalog;
         _logger = logger;
-
+        _incidentRetriever = incidentRetriever;
         _chatOptions.Tools =
         [
             AIFunctionFactory.Create(SearchIcmAsync, SearchToolName)
@@ -66,23 +60,9 @@ public class ChatController : ControllerBase
     }
 
     [Description("Search for infomation using a phrase or keyword. Relies on ICM which already being loaded")]
-    private async Task<IEnumerable<IcmSearchResult>> SearchIcmAsync([Description("The phrase is to search for")]string searchPhrase)
+    private async Task<IEnumerable<IcmSearchResult>> SearchIcmAsync([Description("The phrase is to search for")]string searchPhrase, CancellationToken cancellationToken)
     {
-        var topRes = _icmCollection.SearchAsync(searchPhrase, top: 5);
-        return await topRes.Select(res =>
-        {
-            var incidentId = Path.GetFileNameWithoutExtension(res.Record.DocumentId);
-            if (!_incidentCatalog.TryGet(incidentId, out var info))
-            {
-                _logger.LogWarning("Incident {IncidentId} is indexed but missing from the catalog", incidentId);
-            }
-            return new IcmSearchResult(
-                incidentId, 
-                res.Score,
-                res.Record.Content,
-                info?.Title
-            );    
-        }).ToListAsync();
+        return await _incidentRetriever.SearchAsync(searchPhrase, cancellationToken);
     }
 
     private const string SystemPrompt = 
