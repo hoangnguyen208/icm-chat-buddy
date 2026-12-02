@@ -19,7 +19,9 @@ public sealed class Worker(
     IConfiguration configuration) : BackgroundService
 {
     private const string CollectionName = "data-ice-chunks";
-    private const int EmbeddingDimensions = 384; // all-minilm; made configurable for Azure embeddings in chunk D
+    // Must match IcmChatApi's IcmChunk (see there). Changing either means deleting and re-indexing the collection.
+    public const int EmbeddingDimensions = 384;
+    public const string AzureEmbeddingDeployment = "text-embedding-3-small";
     private static readonly TimeSpan PollInterval = TimeSpan.FromSeconds(5);
 
     // Last-write time of each file as it was when we last attempted it (succeeded or failed).

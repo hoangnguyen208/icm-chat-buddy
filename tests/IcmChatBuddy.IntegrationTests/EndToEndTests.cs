@@ -12,7 +12,9 @@ namespace IcmChatBuddy.IntegrationTests;
 /// </summary>
 public class EndToEndTests
 {
-    private static readonly TimeSpan StartupTimeout = TimeSpan.FromMinutes(15); // first run pulls Ollama models
+    // Covers pulling the Ollama models on a fresh machine. The Ollama container image itself (~9 GB) can take longer:
+    // pre-pull it once (docker pull ollama/ollama:<tag used by CommunityToolkit.Aspire.Hosting.Ollama>) before the first run.
+    private static readonly TimeSpan StartupTimeout = TimeSpan.FromMinutes(15);
     private static readonly TimeSpan IngestionTimeout = TimeSpan.FromMinutes(5);
 
     [Fact]

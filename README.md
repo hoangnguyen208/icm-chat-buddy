@@ -65,7 +65,7 @@ Built with [.NET Aspire](https://learn.microsoft.com/en-us/dotnet/aspire/), it i
 ### Optional (Azure production mode)
 
 - An Azure subscription with:
-  - Azure AI Foundry (with a deployed chat model, e.g. `gpt-5.2-chat`)
+  - Azure AI Foundry with two deployments: chat model `gpt-5.2-chat` and embedding model `text-embedding-3-small`
   - Azure AI Search resource
 
 ---
@@ -176,7 +176,7 @@ The `useAzure` flag (set automatically by the AppHost based on environment) dete
 | Setting | Local (`useAzure=false`) | Azure (`useAzure=true`) |
 |---|---|---|
 | **LLM (chat)** | Ollama `llama3.2` | Azure AI Foundry `gpt-5.2-chat` |
-| **LLM (embeddings)** | Ollama `all-minilm` | Ollama `all-minilm` |
+| **Embeddings** | Ollama `all-minilm` (384 dims) | Azure AI Foundry `text-embedding-3-small`, shortened to 384 dims |
 | **Vector store** | SQLite with `SqliteVec` | Azure AI Search |
 | **Cache** | Redis | Redis |
 
@@ -198,6 +198,25 @@ Configure via Aspire parameters or user secrets:
 - `existingFoundry` — reference to Azure AI Foundry
 - `existingIcmBuddyChatRg` — resource group name
 
+### Embedding model and re-indexing
+
+Both modes use one index schema: 384-dimensional vectors (`IcmChunk.EmbeddingDimensions`, mirrored in the
+IngestionService `Worker`). `text-embedding-3-small` natively returns 1536 dimensions; the app asks it for 384 so the
+schema is shared, trading a little retrieval quality for a smaller index.
+
+**Changing the embedding model or the dimensions requires a full re-index.** Vectors from different models (or sizes)
+live in different spaces and cannot be compared, and the stored vector field has a fixed size. To re-index: change
+the model/dimension constants in both projects, delete the `data-ice-chunks` collection (local: the SQLite
+`vector-store` database; Azure: the index in Azure AI Search), and restart: the IngestionService re-ingests every
+incident on start-up. The relevance threshold (`IncidentRetriever.MinRelevance`) is calibrated per model and should be
+re-checked with the evaluation set afterwards.
+
+### Relevance scores
+
+Stores report closeness on different scales: sqlite-vec returns cosine *distance* (lower = closer), Azure AI Search
+returns `1 / (1 + cosine distance)` (0.333–1). `Relevance.FromScore` converts both to cosine similarity, so the
+threshold and confidence bands mean the same thing in both modes.
+
 ---
 
 ## API Reference
@@ -214,14 +233,19 @@ Send a natural-language query about an IT incident.
 
 **Response body:**
 
-| Field   | Type   | Description                               |
-|---------|--------|-------------------------------------------|
-| message | string | AI-generated analysis in markdown format  |
-| status  | string | `"Success"` on success                    |
+| Field              | Type     | Description                                                                 |
+|--------------------|----------|-----------------------------------------------------------------------------|
+| answered           | bool     | `false` when no historical incident is relevant enough                      |
+| diagnosis          | string   | Likely cause, or `"Not enough data in ICM history"`                          |
+| recommendedActions | string[] | Steps taken from the cited incidents                                        |
+| citations          | object[] | `incidentId`, `title`, `reason`, `relevance` — only incidents that were actually retrieved |
+| confidence         | string   | `None`, `Low`, `Medium` or `High`, computed from retrieval relevance        |
 
-**Status codes:**
-- `200 OK` — Successful response
+**Status codes** (errors are RFC 7807 ProblemDetails with a `traceId`, never exception details):
+- `200 OK` — Answer, or a refusal with `answered: false`
+- `400 Bad Request` — Invalid query (empty, shorter than 3 or longer than 2000 characters)
 - `499 Client Closed Request` — Request was cancelled
+- `502 Bad Gateway` — The language model returned an invalid answer twice
 - `500 Internal Server Error` — Unexpected error
 
 ### Health endpoints (development only)

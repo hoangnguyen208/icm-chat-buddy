@@ -21,15 +21,18 @@ public sealed class IncidentRetriever : IIncidentRetriever
     private readonly VectorStoreCollection<string, IcmChunk> _icmCollection;
     private readonly IncidentCatalog _incidentCatalog;
     private readonly ILogger<IncidentRetriever> _logger;
+    private readonly VectorScoreKind _scoreKind;
 
     public IncidentRetriever(
         VectorStoreCollection<string, IcmChunk> icmCollection,
         IncidentCatalog incidentCatalog,
-        ILogger<IncidentRetriever> logger)
+        ILogger<IncidentRetriever> logger,
+        VectorScoreKind scoreKind)
     {
         _icmCollection = icmCollection;
         _incidentCatalog = incidentCatalog;
         _logger = logger;
+        _scoreKind = scoreKind;
     }
 
     public async Task<IReadOnlyList<IcmSearchResult>> SearchAsync(string query, CancellationToken ct)
@@ -38,7 +41,7 @@ public sealed class IncidentRetriever : IIncidentRetriever
         var hits = new List<ChunkHit>(ChunkCandidates);
         await foreach (var res in _icmCollection.SearchAsync(query, top: ChunkCandidates, cancellationToken: ct))
         {
-            if (res.Score is not { } distance)
+            if (res.Score is not { } score)
             {
                 _logger.LogWarning("Vector search returned no score for chunk {ChunkKey}; skipping it", res.Record.Key);
                 continue;
@@ -46,9 +49,8 @@ public sealed class IncidentRetriever : IIncidentRetriever
 
             var incidentId = Path.GetFileNameWithoutExtension(res.Record.DocumentId);
 
-            // Local store uses cosine distance (lower = closer); convert to relevance (higher = better).
-            // Azure (cosine similarity) is handled in chunk D.
-            hits.Add(new ChunkHit(incidentId, res.Record.Content, Relevance: 1 - distance));
+            // Each store scores on its own scale; convert to cosine similarity so the threshold means the same everywhere.
+            hits.Add(new ChunkHit(incidentId, res.Record.Content, Relevance.FromScore(score, _scoreKind)));
         }
 
         // 2. Group once: threshold, merge chunks per incident, rank, cap.

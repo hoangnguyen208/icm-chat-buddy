@@ -11,18 +11,21 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 builder.AddServiceDefaults();
 
-builder
-    .AddOllamaApiClient("embeddings", configureSettings: s =>
-    {
-        s.DisableTracing = true;
-    })
-    .AddEmbeddingGenerator()
-    .UseOpenTelemetry(configure: c => c.EnableSensitiveData = builder.Environment.IsDevelopment());
 builder.AddRedisDistributedCache("cache");
 
 bool useAzure = builder.Configuration.GetValue<bool>("useAzure");
+VectorScoreKind scoreKind;
 if (!useAzure)
 {
+    scoreKind = VectorScoreKind.CosineDistance;
+    builder
+        .AddOllamaApiClient("embeddings", configureSettings: s =>
+        {
+            s.DisableTracing = true;
+        })
+        .AddEmbeddingGenerator()
+        .UseOpenTelemetry(configure: c => c.EnableSensitiveData = builder.Environment.IsDevelopment());
+
     var sqlConnectionString = builder.Configuration.GetConnectionString("vector-store") ?? throw new InvalidOperationException("Vector store connection string not found"); 
     builder.Services.AddSqliteCollection<string, IcmChunk>("data-ice-chunks", sqlConnectionString);   
     
@@ -38,6 +41,13 @@ if (!useAzure)
 }
 else
 {
+    scoreKind = VectorScoreKind.AzureSearchCosine;
+    // Must be the same model and dimensions the IngestionService indexed with (see IcmChunk).
+    builder.AddAzureEmbeddingsClient("foundry")
+        .AddEmbeddingGenerator(IcmChunk.AzureEmbeddingDeployment)
+        .ConfigureOptions(o => o.Dimensions ??= IcmChunk.EmbeddingDimensions)
+        .UseOpenTelemetry(configure: c => c.EnableSensitiveData = builder.Environment.IsDevelopment());
+
     builder.AddAzureSearchClient("azure-search");
     builder.Services.AddAzureSearchCollection("data-ice-chunks").AddOpenTelemetry();
     builder.AddAzureChatCompletionsClient("foundry")
@@ -55,7 +65,7 @@ builder.Services.AddProblemDetails();
 builder.Services.AddOpenApi();
 builder.Services.AddOllamaResilienceHandler();
 builder.Services.AddSingleton(_ => new IncidentCatalog(Path.Combine(AppContext.BaseDirectory, "Data", "incidents.json")));
-builder.Services.AddSingleton<IIncidentRetriever, IncidentRetriever>();
+builder.Services.AddSingleton<IIncidentRetriever>(sp => ActivatorUtilities.CreateInstance<IncidentRetriever>(sp, scoreKind));
 builder.Services.AddSingleton<IcmAssistant>();
 
 var app = builder.Build();

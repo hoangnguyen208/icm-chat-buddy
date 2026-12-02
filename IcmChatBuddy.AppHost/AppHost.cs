@@ -1,4 +1,4 @@
-using Microsoft.Extensions.Hosting;
+﻿using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.VectorData;
 
 var builder = DistributedApplication.CreateBuilder(args);
@@ -9,11 +9,12 @@ string useAzure = (!isDev).ToString();
 string vectorFunction = isDev ? DistanceFunction.CosineDistance : DistanceFunction.CosineSimilarity;
 
 var cache = builder.AddRedis("cache").WithDbGate();
-var ollama = builder.AddOllama("ollama").WithDataVolume();
-var embeddings = ollama.AddModel("embeddings", "all-minilm");
 
 if (isDev)
 {
+    // Local models. Azure mode uses Foundry deployments instead and starts no Ollama container.
+    var ollama = builder.AddOllama("ollama").WithDataVolume();
+    var embeddings = ollama.AddModel("embeddings", "all-minilm");
     var vectorStore = builder.AddSqlite("vector-store");
     var chatModel = ollama.AddModel("chat", "llama3.2");
     
@@ -44,23 +45,22 @@ else
     var azureSearch = builder.AddAzureSearch("azure-search").AsExisting(existingAzureSeach, existingIcmBuddyChatRg);
     var foundry = builder.AddAzureAIFoundry("foundry").AsExisting(existingFoundry, existingIcmBuddyChatRg);
     
+    // Foundry serves both the chat model and the embedding model (deployments must exist; see README).
     builder.AddProject<Projects.IcmChatApi>("IcmChatApi")
         .WithReference(foundry)
-        .WithReference(embeddings)
         .WithReference(cache)
         .WithReference(azureSearch)
         .WithEnvironment("useAzure", useAzure)
         .WaitFor(foundry)
-        .WaitFor(embeddings)
         .WaitFor(cache)
         .WaitFor(azureSearch);
 
     builder.AddProject<Projects.IngestionService>("ingestionService")
-        .WithReference(embeddings)
+        .WithReference(foundry)
         .WithReference(azureSearch)
         .WithEnvironment("vectorFunction", vectorFunction)
         .WithEnvironment("useAzure", useAzure)
-        .WaitFor(embeddings)
+        .WaitFor(foundry)
         .WaitFor(azureSearch);
 }
 
