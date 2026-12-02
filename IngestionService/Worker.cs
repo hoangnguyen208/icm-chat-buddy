@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.DataIngestion;
 using Microsoft.Extensions.DataIngestion.Chunkers;
@@ -7,70 +6,82 @@ using Microsoft.ML.Tokenizers;
 
 namespace IngestionService;
 
-public class Worker(
-    ILoggerFactory loggerFactory, 
-    ILogger<Worker> logger, 
+/// <summary>
+/// Ingests incident Markdown files into the vector store and picks up new or changed files while running.
+/// Re-ingesting a file is safe: with IncrementalIngestion the writer replaces that document's existing chunks,
+/// so no on-disk tracking file is needed. After a restart every file is re-ingested once (25 files: a few seconds).
+/// </summary>
+public sealed class Worker(
+    ILoggerFactory loggerFactory,
+    ILogger<Worker> logger,
     IEmbeddingGenerator<string, Embedding<float>> embeddingGenerator,
     VectorStore vectorStore,
-    IConfiguration configuration
-    ) : BackgroundService
+    IConfiguration configuration) : BackgroundService
 {
-    private const string TrackingFilePath = "tracking.txt";
-    
+    private const string CollectionName = "data-ice-chunks";
+    private const int EmbeddingDimensions = 384; // all-minilm; made configurable for Azure embeddings in chunk D
+    private static readonly TimeSpan PollInterval = TimeSpan.FromSeconds(5);
+
+    // Last-write time of each file as it was when we last attempted it (succeeded or failed).
+    // A file is (re)processed when it is new or its last-write time changed, so a failing file is
+    // retried after it is edited rather than every poll.
+    private readonly Dictionary<string, DateTime> _attempted = new(StringComparer.OrdinalIgnoreCase);
+
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        var directoryInfo = new DirectoryInfo("icm_incident_dataset");
-        await File.Create(TrackingFilePath).DisposeAsync();
-        while (!stoppingToken.IsCancellationRequested)
+        // Resolve from the output folder (files are copied there), not the process working directory.
+        var dataset = new DirectoryInfo(Path.Combine(AppContext.BaseDirectory, "icm_incident_dataset"));
+        var chunker = new SemanticSimilarityChunker(
+            embeddingGenerator, new IngestionChunkerOptions(TiktokenTokenizer.CreateForModel("gpt-4o")));
+
+        using var timer = new PeriodicTimer(PollInterval);
+        do
         {
-            var processedFiles = (await  File.ReadAllLinesAsync(TrackingFilePath, stoppingToken)).ToHashSet();
-            var filesToProcess = directoryInfo.EnumerateFiles("*.md")
-                .Where(file => !processedFiles.Contains(file.FullName));
-            
-            if (logger.IsEnabled(LogLevel.Information))
+            var pending = dataset.EnumerateFiles("*.md")
+                .Where(f => !_attempted.TryGetValue(f.FullName, out var seen) || seen != f.LastWriteTimeUtc)
+                .ToList(); // materialize once: the file list must not change between logging, processing and bookkeeping
+
+            if (pending.Count > 0)
             {
-                logger.LogInformation("Worker running at: {time}", DateTimeOffset.Now);
-                logger.LogInformation("Files to process: {files}", string.Join(", ", filesToProcess.Select(file => file.Name)));
+                await IngestAsync(pending, chunker, stoppingToken);
             }
-            
-            using var vectorStoreWriter = new VectorStoreWriter<string>(vectorStore, 384, new VectorStoreWriterOptions
-            {
-                CollectionName = "data-ice-chunks",
-                DistanceFunction = configuration.GetValue<string>("vectorFunction"),
-                IncrementalIngestion =  true
-            });
-
-            var pipeline = new IngestionPipeline<string>(
-                reader: new IcmReader(),
-                chunker: new SemanticSimilarityChunker(embeddingGenerator, new IngestionChunkerOptions(TiktokenTokenizer.CreateForModel("gpt-4o"))),
-                writer: vectorStoreWriter,
-                loggerFactory: loggerFactory
-            );
-
-            await foreach (var result in pipeline.ProcessAsync(filesToProcess, stoppingToken))
-            {
-                if (!result.Succeeded)
-                {
-                    logger.LogError("Failed to process file: {file}", result.DocumentId);
-                }
-            }
-            
-            await File.AppendAllLinesAsync(TrackingFilePath, filesToProcess.Select(file => file.FullName), stoppingToken);
-
-            await Task.Delay(1000, stoppingToken);
         }
+        while (await timer.WaitForNextTickAsync(stoppingToken));
     }
-    
-    public class IcmReader : IngestionDocumentReader
+
+    private async Task IngestAsync(List<FileInfo> files, SemanticSimilarityChunker chunker, CancellationToken ct)
     {
-        private readonly MarkdownReader _markdownReader = new();
-        
-        public override Task<IngestionDocument> ReadAsync(Stream source, string identifier, string mediaType,
-            CancellationToken cancellationToken = new CancellationToken())
+        logger.LogInformation("Ingesting {FileCount} file(s): {Files}", files.Count, string.Join(", ", files.Select(f => f.Name)));
+
+        using var writer = new VectorStoreWriter<string>(vectorStore, EmbeddingDimensions, new VectorStoreWriterOptions
         {
-            Debug.WriteLine(identifier);
-            Debug.WriteLine(mediaType);
-            return _markdownReader.ReadAsync(source, identifier, mediaType, cancellationToken);
+            CollectionName = CollectionName,
+            DistanceFunction = configuration.GetValue<string>("vectorFunction"),
+            IncrementalIngestion = true,
+        });
+        var pipeline = new IngestionPipeline<string>(new MarkdownReader(), chunker, writer, loggerFactory: loggerFactory);
+
+        var byPath = files.ToDictionary(f => f.FullName, StringComparer.OrdinalIgnoreCase);
+        int succeeded = 0, failed = 0;
+
+        await foreach (var result in pipeline.ProcessAsync(files, ct))
+        {
+            if (byPath.TryGetValue(result.DocumentId, out var file))
+            {
+                _attempted[file.FullName] = file.LastWriteTimeUtc;
+            }
+
+            if (result.Succeeded)
+            {
+                succeeded++;
+            }
+            else
+            {
+                failed++;
+                logger.LogError(result.Exception, "Failed to ingest {DocumentId}; will retry when the file changes", result.DocumentId);
+            }
         }
+
+        logger.LogInformation("Ingestion finished: {Succeeded} succeeded, {Failed} failed", succeeded, failed);
     }
 }
