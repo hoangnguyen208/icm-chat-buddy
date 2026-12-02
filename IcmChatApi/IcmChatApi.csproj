@@ -26,6 +26,10 @@
     </ItemGroup>
 
     <ItemGroup>
+        <InternalsVisibleTo Include="IcmChatApi.Tests" />
+    </ItemGroup>
+
+    <ItemGroup>
       <ProjectReference Include="..\IcmChatBuddy.ServiceDefaults\IcmChatBuddy.ServiceDefaults.csproj" />
     </ItemGroup>
 

@@ -8,7 +8,7 @@ namespace IcmChatApi.Retrieval;
 /// Vector search over incident chunks, returned as a ranked list of relevant incidents
 /// (grouped, thresholded, titled). Stateless, so it can be a singleton.
 /// </summary>
-public sealed class IncidentRetriever
+public sealed class IncidentRetriever : IIncidentRetriever
 {
     // Provisional: relevant incidents seen so far had relevance 0.49-0.56, irrelevant ones < 0.38.
     // To be calibrated in M2 against the golden dataset.
