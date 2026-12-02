@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+using IcmChatApi.Answering;
 using IcmChatApi.Extensions;
 using IcmChatApi.Incidents;
 using IcmChatApi.Models;
@@ -45,14 +47,22 @@ else
         .UseOpenTelemetry(configure: c => c.EnableSensitiveData = builder.Environment.IsDevelopment());
 }
 
-builder.Services.AddControllers();
+builder.Services.AddControllers()
+    .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter())); // "High", not 3
+// Errors become RFC 7807 ProblemDetails (with traceId); exception details never reach the client.
+builder.Services.AddProblemDetails();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 builder.Services.AddOllamaResilienceHandler();
 builder.Services.AddSingleton(_ => new IncidentCatalog(Path.Combine(AppContext.BaseDirectory, "Data", "incidents.json")));
-builder.Services.AddSingleton<IncidentRetriever>();
+builder.Services.AddSingleton<IIncidentRetriever, IncidentRetriever>();
+builder.Services.AddSingleton<IcmAssistant>();
 
 var app = builder.Build();
+
+// Unhandled exceptions: logged by the handler, client gets a generic 500 ProblemDetails.
+app.UseExceptionHandler();
+app.UseStatusCodePages();
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())

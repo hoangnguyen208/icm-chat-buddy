@@ -3,7 +3,7 @@ using IcmChatApi.Models;
 using IcmChatApi.Retrieval;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Logging.Abstractions;
-using ChatResponse = Microsoft.Extensions.AI.ChatResponse;
+using IcmChatApi.Tests.TestDoubles;
 
 namespace IcmChatApi.Tests.Answering;
 
@@ -109,41 +109,5 @@ public class IcmAssistantTests
         Assert.Contains("<incident id=\"incident-07\" title=\"File Storage Unavailability After Metadata Service Upgrade\">", message);
         Assert.Contains("Customers could not upload or download files", message);
         Assert.EndsWith("Question: Why could customers not upload files?", message);
-    }
-
-    private sealed class FakeRetriever(IReadOnlyList<IcmSearchResult> results) : IIncidentRetriever
-    {
-        public Task<IReadOnlyList<IcmSearchResult>> SearchAsync(string query, CancellationToken ct) => Task.FromResult(results);
-    }
-
-    private sealed class CancelAwareRetriever : IIncidentRetriever
-    {
-        public Task<IReadOnlyList<IcmSearchResult>> SearchAsync(string query, CancellationToken ct)
-        {
-            ct.ThrowIfCancellationRequested();
-            return Task.FromResult<IReadOnlyList<IcmSearchResult>>([]);
-        }
-    }
-
-    /// <summary>Returns the given texts in order, one per call, and records the options it received.</summary>
-    private sealed class FakeChatClient(params string[] responses) : IChatClient
-    {
-        public int Calls { get; private set; }
-        public List<ChatOptions?> ReceivedOptions { get; } = [];
-
-        public Task<ChatResponse> GetResponseAsync(IEnumerable<ChatMessage> messages, ChatOptions? options = null, CancellationToken cancellationToken = default)
-        {
-            ReceivedOptions.Add(options);
-            var text = responses[Math.Min(Calls, responses.Length - 1)];
-            Calls++;
-            return Task.FromResult(new ChatResponse(new ChatMessage(ChatRole.Assistant, text)));
-        }
-
-        public IAsyncEnumerable<ChatResponseUpdate> GetStreamingResponseAsync(IEnumerable<ChatMessage> messages, ChatOptions? options = null, CancellationToken cancellationToken = default) =>
-            throw new NotSupportedException();
-
-        public object? GetService(Type serviceType, object? serviceKey = null) => null;
-
-        public void Dispose() { }
     }
 }

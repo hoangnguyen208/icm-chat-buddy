@@ -1,93 +1,49 @@
-﻿using System.ComponentModel;
+﻿using IcmChatApi.Answering;
 using IcmChatApi.Models;
-using IcmChatApi.Retrieval;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Extensions.AI;
-using ChatResponse = IcmChatApi.Models.ChatResponse;
 
 namespace IcmChatApi.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-public class ChatController : ControllerBase
+public sealed class ChatController : ControllerBase
 {
-    private readonly IChatClient _chatClient;
+    private readonly IcmAssistant _assistant;
     private readonly ILogger<ChatController> _logger;
-    private readonly IncidentRetriever _incidentRetriever;
-    private readonly ChatOptions _chatOptions = new();
-    private const string SearchToolName = "search_icm";
 
-    public ChatController(
-        IChatClient chatClient, 
-        ILogger<ChatController> logger,
-        IncidentRetriever incidentRetriever
-    )
+    public ChatController(IcmAssistant assistant, ILogger<ChatController> logger)
     {
-        _chatClient = chatClient;
+        _assistant = assistant;
         _logger = logger;
-        _incidentRetriever = incidentRetriever;
-        _chatOptions.Tools =
-        [
-            AIFunctionFactory.Create(SearchIcmAsync, SearchToolName)
-        ];
     }
+
+    /// <summary>Diagnoses an incident from historical ICM incidents, with validated citations.</summary>
     [HttpPost]
-    public async Task<ActionResult<ChatResponse>> SendQuery(ChatRequest query)
+    [ProducesResponseType<ChatAnswer>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status502BadGateway)]
+    public async Task<ActionResult<ChatAnswer>> Ask(ChatRequest request, CancellationToken cancellationToken)
     {
         try
         {
-            var messages = new List<ChatMessage>
-            {
-                new ChatMessage(ChatRole.System, SystemPrompt),
-                new ChatMessage(ChatRole.User, query.Query)
-            };
-            var res = await _chatClient.GetResponseAsync(messages, _chatOptions);
-
-            return Ok(new ChatResponse
-            {
-                Message = res.Text,
-                Status = "Success"
-            });
+            var answer = await _assistant.AskAsync(request.Query, cancellationToken);
+            return Ok(ChatAnswer.From(answer));
         }
-        catch (OperationCanceledException)
+        catch (AnswerFormatException ex)
         {
+            // Upstream (the model) misbehaved, not the client and not our code: 502. Details stay in logs.
+            _logger.LogError(ex, "The model did not return a valid answer");
+            return Problem(
+                title: "The language model returned an invalid answer.",
+                detail: "Please try again.",
+                statusCode: StatusCodes.Status502BadGateway);
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            // The client disconnected; nobody will read the response.
             return StatusCode(StatusCodes.Status499ClientClosedRequest);
         }
-        catch (Exception ex)
-        {
-            return Problem(ex.Message, statusCode: StatusCodes.Status500InternalServerError);
-        }
+        // Anything else propagates to the global exception handler (Program.cs), which logs it
+        // and returns a generic ProblemDetails without exception details.
     }
-
-    [Description("Search for infomation using a phrase or keyword. Relies on ICM which already being loaded")]
-    private async Task<IEnumerable<IcmSearchResult>> SearchIcmAsync([Description("The phrase is to search for")]string searchPhrase, CancellationToken cancellationToken)
-    {
-        return await _incidentRetriever.SearchAsync(searchPhrase, cancellationToken);
-    }
-
-    private const string SystemPrompt = 
-        $"""
-            You are an ICM Buddy assistant that answers questions ONLY using information retrieved from ICM incidents.
-            
-            Rules:
-            - You MUST call the {SearchToolName} tool before answering any question.
-            - Use {SearchToolName} with relevant keywords extracted from the user's question.
-            - Answer ONLY using the information returned by {SearchToolName}.
-            - Do NOT use external knowledge.
-            - Do NOT guess or speculate.
-            - If the retrieved information is empty or not sufficient, respond with: "Not enough data in ICM history".
-            
-            Response format:
-            - Use simple markdown only.
-            - Structure your response as follows:
-            
-            Diagnosis:
-            - Brief explanation based on retrieved incidents.
-            
-            Recommended actions:
-            - Concrete actions taken in past incidents.
-            
-            Related incidents:
-            - List incident IDs and a short reason for relevance.
-        """;
 }
