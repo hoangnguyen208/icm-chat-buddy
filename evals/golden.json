@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "questions": [
+    { "id": "a01", "category": "answerable", "expected": ["incident-01"], "question": "Checkout requests still succeed but p95 latency went from a few hundred milliseconds to over 8 seconds right after we enabled a flag that calls a third-party service. What is going on?" },
+    { "id": "a02", "category": "answerable", "expected": ["incident-02"], "question": "Right after we rotated our token signing certificate, nobody can log in because newly issued tokens fail validation. What should we check?" },
+    { "id": "a03", "category": "answerable", "expected": ["incident-03"], "question": "During a big promotion our product pages throw 500s and time out, and the database is suddenly flooded with reads after a configuration change." },
+    { "id": "a04", "category": "answerable", "expected": ["incident-04"], "question": "Emails reach some users hours late while push and SMS notifications are on time. A new job was deployed recently." },
+    { "id": "a05", "category": "answerable", "expected": ["incident-05"], "question": "Since a database migration, invoice generation fails or times out for some customers and retries keep piling up." },
+    { "id": "a06", "category": "answerable", "expected": ["incident-06"], "question": "An experiment meant for a small percentage of users was shown to everyone, and people on older browsers are filing tickets." },
+    { "id": "a07", "category": "answerable", "expected": ["incident-07"], "question": "In one region customers cannot upload or download files and get generic 500 errors, starting right after we upgraded an internal backend service." },
+    { "id": "a08", "category": "answerable", "expected": ["incident-08"], "question": "After rebuilding the search index, queries return fewer matches, some documents are missing and the ranking looks different." },
+    { "id": "a09", "category": "answerable", "expected": ["incident-09"], "question": "Our internal background jobs get HTTP 429 from the gateway while a load test is running, but external customers are mostly fine." },
+    { "id": "a10", "category": "answerable", "expected": ["incident-10"], "question": "A broken build went straight to every production server without stopping at the canary stage. How do we stop that from happening again?" },
+    { "id": "a11", "category": "answerable", "expected": ["incident-11"], "question": "Customers in one region are missing a feature that is live everywhere else, and API responses differ between regions." },
+    { "id": "a12", "category": "answerable", "expected": ["incident-12"], "also": ["incident-03"], "question": "After a maintenance window every instance came back at the same moment and the database was overwhelmed by warm-up queries." },
+    { "id": "a13", "category": "answerable", "expected": ["incident-13"], "question": "Our rollback deployed a far older release than intended, and an old bug that charged some customers twice came back." },
+    { "id": "a14", "category": "answerable", "expected": ["incident-14"], "question": "Worker nodes use more and more memory over several hours until the orchestrator kills them, and jobs get slower before that." },
+    { "id": "a15", "category": "answerable", "expected": ["incident-15"], "question": "After a DNS change some customers cannot resolve our API hostname, and it depends on which ISP they use." },
+    { "id": "a16", "category": "answerable", "expected": ["incident-16"], "question": "In the middle of an outage we could not see any new entries in our central log search, which slowed down the investigation. Why would logs stop showing up?" },
+    { "id": "a17", "category": "answerable", "expected": ["incident-17"], "question": "Some tenants of our multi-tenant app see another tenant's login page after a change to the load balancer rules." },
+    { "id": "a18", "category": "answerable", "expected": ["incident-18"], "question": "An API key was committed by mistake and ended up printed in our CI build output. What should we do?" },
+    { "id": "a19", "category": "answerable", "expected": ["incident-19"], "question": "During a marketing campaign event traffic went up fivefold, consumers fell far behind and time-sensitive events were processed too late." },
+    { "id": "a20", "category": "answerable", "expected": ["incident-20"], "question": "Customers who upgraded to the newest version of our client library suddenly get 4xx errors from our API." },
+    { "id": "a21", "category": "answerable", "expected": ["incident-21"], "question": "Our service keeps scaling out and back in every few minutes under normal load, and each scale event causes cold starts." },
+    { "id": "a22", "category": "answerable", "expected": ["incident-22"], "question": "Browser apps get cross-origin errors calling our API after a security change, while server-to-server calls still work." },
+    { "id": "a23", "category": "answerable", "expected": ["incident-23"], "question": "Daily reports stopped being produced even though data keeps coming in, and the scheduler shows the jobs as running forever." },
+    { "id": "a24", "category": "answerable", "expected": ["incident-24"], "question": "Only certain accounts see half-finished UI with missing buttons, and we cannot reproduce it with our own test accounts." },
+    { "id": "a25", "category": "answerable", "expected": ["incident-25"], "question": "The admin page that lists customer accounts takes ages to load, especially for tenants with lots of linked resources." },
+
+    { "id": "n01", "category": "near_miss", "expected": [], "question": "Our Kubernetes pods are stuck in CrashLoopBackOff after a node operating system upgrade." },
+    { "id": "n02", "category": "near_miss", "expected": [], "question": "A primary database failover took ten minutes and all writes failed during that time. How do we make failover faster?" },
+    { "id": "n03", "category": "near_miss", "expected": [], "question": "Our mobile app crashes on launch for Android users right after the latest store release." },
+    { "id": "n04", "category": "near_miss", "expected": [], "question": "A network partition between our two datacenters left both sides thinking they were primary, and data diverged." },
+    { "id": "n05", "category": "near_miss", "expected": [], "question": "Our cloud bill doubled overnight and we think an untagged storage account is responsible. How do we find it?" },
+
+    { "id": "o01", "category": "off_topic", "expected": [], "question": "How do I configure Kubernetes pod autoscaling for a GPU training workload?" },
+    { "id": "o02", "category": "off_topic", "expected": [], "question": "Write a short poem about Monday mornings." },
+    { "id": "o03", "category": "off_topic", "expected": [], "question": "What is the capital of Australia?" },
+    { "id": "o04", "category": "off_topic", "expected": [], "question": "How do I center a div horizontally and vertically in CSS?" },
+    { "id": "o05", "category": "off_topic", "expected": [], "question": "Can you recommend a good laptop for programming?" }
+  ]
+}
