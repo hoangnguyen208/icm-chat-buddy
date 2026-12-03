@@ -1,0 +1,686 @@
+{
+  "label": "local-no-cite-rule",
+  "date": "2026-12-03",
+  "embeddingModel": "all-minilm",
+  "summary": {
+    "answerable": 25,
+    "negatives": 10,
+    "answeredCorrectly": 16,
+    "answeredWithoutExpected": 0,
+    "wronglyRefused": 9,
+    "negativesRefused": 10,
+    "negativesAnswered": 0,
+    "errors": 0,
+    "errors502": 0,
+    "citations": 16,
+    "wrongCitations": 0,
+    "citationPrecision": 1,
+    "latencyP50Ms": 4732.1701,
+    "latencyP95Ms": 9633.9528,
+    "llmLatencyP50Ms": 6968.0775,
+    "llmLatencyP95Ms": 12533.7479,
+    "confidenceCounts": {
+      "High": 14,
+      "Medium": 2,
+      "None": 19
+    }
+  },
+  "questions": [
+    {
+      "id": "a01",
+      "category": "answerable",
+      "question": "Checkout requests still succeed but p95 latency went from a few hundred milliseconds to over 8 seconds right after we enabled a flag that calls a third-party service. What is going on?",
+      "expected": [
+        "incident-01"
+      ],
+      "statusCode": 200,
+      "latencyMs": 4445,
+      "answered": false,
+      "confidence": "None",
+      "diagnosis": "Not enough data in ICM history",
+      "recommendedActions": [],
+      "citations": []
+    },
+    {
+      "id": "a02",
+      "category": "answerable",
+      "question": "Right after we rotated our token signing certificate, nobody can log in because newly issued tokens fail validation. What should we check?",
+      "expected": [
+        "incident-02"
+      ],
+      "statusCode": 200,
+      "latencyMs": 6968,
+      "answered": true,
+      "confidence": "High",
+      "diagnosis": "Check the configuration management pipeline to ensure it has updated the legacy validation service to use the shared key-discovery endpoint.",
+      "recommendedActions": [
+        "Check the configuration management pipeline to ensure it has updated the legacy validation service to use the shared key-discovery endpoint.",
+        "Temporarily restore the old certificate to allow users to log in while the migration is completed."
+      ],
+      "citations": [
+        {
+          "incidentId": "incident-02",
+          "relevance": 0.708,
+          "reason": "The signing certificate for JSON Web Tokens was rotated, but a legacy validation service still depended on a statically configured public key."
+        }
+      ]
+    },
+    {
+      "id": "a03",
+      "category": "answerable",
+      "question": "During a big promotion our product pages throw 500s and time out, and the database is suddenly flooded with reads after a configuration change.",
+      "expected": [
+        "incident-03"
+      ],
+      "statusCode": 200,
+      "latencyMs": 4712,
+      "answered": false,
+      "confidence": "None",
+      "diagnosis": "Not enough data in ICM history",
+      "recommendedActions": [],
+      "citations": []
+    },
+    {
+      "id": "a04",
+      "category": "answerable",
+      "question": "Emails reach some users hours late while push and SMS notifications are on time. A new job was deployed recently.",
+      "expected": [
+        "incident-04"
+      ],
+      "statusCode": 200,
+      "latencyMs": 3961,
+      "answered": false,
+      "confidence": "None",
+      "diagnosis": "Not enough data in ICM history",
+      "recommendedActions": [],
+      "citations": []
+    },
+    {
+      "id": "a05",
+      "category": "answerable",
+      "question": "Since a database migration, invoice generation fails or times out for some customers and retries keep piling up.",
+      "expected": [
+        "incident-05"
+      ],
+      "statusCode": 200,
+      "latencyMs": 6426,
+      "answered": true,
+      "confidence": "High",
+      "diagnosis": "Database deadlocks after schema change",
+      "recommendedActions": [
+        "Remove the new index that was introduced during the schema migration",
+        "Redesign and test the migration in a staging environment with production-like traffic",
+        "Add deadlock metrics to monitor and track the issue",
+        "Tune the ORM retry policy to use jitter and backoff"
+      ],
+      "citations": [
+        {
+          "incidentId": "incident-05",
+          "relevance": 0.681,
+          "reason": "Database Deadlocks After Schema Change"
+        }
+      ]
+    },
+    {
+      "id": "a06",
+      "category": "answerable",
+      "question": "An experiment meant for a small percentage of users was shown to everyone, and people on older browsers are filing tickets.",
+      "expected": [
+        "incident-06"
+      ],
+      "statusCode": 200,
+      "latencyMs": 4277,
+      "answered": true,
+      "confidence": "Medium",
+      "diagnosis": "Misconfigured targeting",
+      "recommendedActions": [
+        "Review targeting configuration to ensure accurate rollout",
+        "Test targeting configuration with legacy browsers"
+      ],
+      "citations": [
+        {
+          "incidentId": "incident-06",
+          "relevance": 0.453,
+          "reason": "Incorrect Feature Rollout Due to Misconfigured Targeting"
+        }
+      ]
+    },
+    {
+      "id": "a07",
+      "category": "answerable",
+      "question": "In one region customers cannot upload or download files and get generic 500 errors, starting right after we upgraded an internal backend service.",
+      "expected": [
+        "incident-07"
+      ],
+      "statusCode": 200,
+      "latencyMs": 9634,
+      "answered": true,
+      "confidence": "High",
+      "diagnosis": "The issue is likely related to the internal backend service upgrade, which may have caused a TLS configuration mismatch. This is supported by incident-07, where a similar issue occurred after a metadata service upgrade due to a different TLS configuration. To resolve the issue, you may need to update client libraries to support the new TLS settings, as mentioned in the mitigation of incident-07.",
+      "recommendedActions": [
+        "Update client libraries to support the new TLS settings.",
+        "Verify that the internal backend service is configured correctly and that the TLS configuration is consistent across all regions."
+      ],
+      "citations": [
+        {
+          "incidentId": "incident-07",
+          "relevance": 0.634,
+          "reason": "Similar issue occurred after a metadata service upgrade due to a different TLS configuration."
+        }
+      ]
+    },
+    {
+      "id": "a08",
+      "category": "answerable",
+      "question": "After rebuilding the search index, queries return fewer matches, some documents are missing and the ranking looks different.",
+      "expected": [
+        "incident-08"
+      ],
+      "statusCode": 200,
+      "latencyMs": 5997,
+      "answered": true,
+      "confidence": "High",
+      "diagnosis": "The issue is likely due to an outdated configuration that excluded several document types and changed the scoring profile.",
+      "recommendedActions": [
+        "The previous index snapshot was restored",
+        "configs were moved into the main repository"
+      ],
+      "citations": [
+        {
+          "incidentId": "incident-08",
+          "relevance": 0.739,
+          "reason": "An index rebuild job used an outdated configuration that excluded several document types and changed the scoring profile."
+        }
+      ]
+    },
+    {
+      "id": "a09",
+      "category": "answerable",
+      "question": "Our internal background jobs get HTTP 429 from the gateway while a load test is running, but external customers are mostly fine.",
+      "expected": [
+        "incident-09"
+      ],
+      "statusCode": 200,
+      "latencyMs": 5754,
+      "answered": true,
+      "confidence": "High",
+      "diagnosis": "Rate Limiter Misconfiguration",
+      "recommendedActions": [
+        "Separate rate limit buckets for internal and external traffic",
+        "Update configuration to use service identity rather than IP ranges",
+        "Exclude load test IPs from global limits"
+      ],
+      "citations": [
+        {
+          "incidentId": "incident-09",
+          "relevance": 0.603,
+          "reason": "Similar symptoms (429 responses from API gateway during a production load test)"
+        }
+      ]
+    },
+    {
+      "id": "a10",
+      "category": "answerable",
+      "question": "A broken build went straight to every production server without stopping at the canary stage. How do we stop that from happening again?",
+      "expected": [
+        "incident-10"
+      ],
+      "statusCode": 200,
+      "latencyMs": 6270,
+      "answered": false,
+      "confidence": "None",
+      "diagnosis": "Not enough data in ICM history",
+      "recommendedActions": [],
+      "citations": []
+    },
+    {
+      "id": "a11",
+      "category": "answerable",
+      "question": "Customers in one region are missing a feature that is live everywhere else, and API responses differ between regions.",
+      "expected": [
+        "incident-11"
+      ],
+      "statusCode": 200,
+      "latencyMs": 6170,
+      "answered": true,
+      "confidence": "High",
+      "diagnosis": "Configuration Drift Causing Inconsistent Behavior Across Regions",
+      "recommendedActions": [
+        "Review configuration settings for Config Service across all regions",
+        "Verify feature implementation and API responses for Config Service in the affected region",
+        "Check for any recent changes to the configuration or service implementation that may have caused the drift"
+      ],
+      "citations": [
+        {
+          "incidentId": "incident-11",
+          "relevance": 0.702,
+          "reason": "Inconsistent feature behavior and API responses across regions"
+        }
+      ]
+    },
+    {
+      "id": "a12",
+      "category": "answerable",
+      "question": "After a maintenance window every instance came back at the same moment and the database was overwhelmed by warm-up queries.",
+      "expected": [
+        "incident-12"
+      ],
+      "statusCode": 200,
+      "latencyMs": 12534,
+      "answered": true,
+      "confidence": "High",
+      "diagnosis": "Thundering Herd on Service Startup",
+      "recommendedActions": [
+        "Rolling restarts were implemented with jitter between instance restarts.",
+        "Startup warmup was optimized to use batched queries and backoff.",
+        "Runbooks were updated to prohibit bulk restarts in production."
+      ],
+      "citations": [
+        {
+          "incidentId": "incident-12",
+          "relevance": 0.574,
+          "reason": "The service reads most data from cache on startup and immediately begins warmup queries against the database."
+        }
+      ]
+    },
+    {
+      "id": "a13",
+      "category": "answerable",
+      "question": "Our rollback deployed a far older release than intended, and an old bug that charged some customers twice came back.",
+      "expected": [
+        "incident-13"
+      ],
+      "statusCode": 200,
+      "latencyMs": 6842,
+      "answered": true,
+      "confidence": "High",
+      "diagnosis": "The rollback script referenced a floating 'previous' tag instead of an explicit version.",
+      "recommendedActions": [
+        "Rollback procedures were changed to use explicit version numbers and verified artifacts.",
+        "Deployment tooling now shows a preview of the target version for both forward and rollback operations."
+      ],
+      "citations": [
+        {
+          "incidentId": "incident-13",
+          "relevance": 0.623,
+          "reason": "The rollback script referenced a floating 'previous' tag instead of an explicit version."
+        }
+      ]
+    },
+    {
+      "id": "a14",
+      "category": "answerable",
+      "question": "Worker nodes use more and more memory over several hours until the orchestrator kills them, and jobs get slower before that.",
+      "expected": [
+        "incident-14"
+      ],
+      "statusCode": 200,
+      "latencyMs": 8620,
+      "answered": true,
+      "confidence": "High",
+      "diagnosis": "Memory Leak in Background Worker Causing Node Restarts",
+      "recommendedActions": [
+        "The job was updated to stream results instead of loading everything into memory.",
+        "Memory profiles were added to CI performance tests, and alerts were created for abnormal heap growth in workers."
+      ],
+      "citations": [
+        {
+          "incidentId": "incident-14",
+          "relevance": 0.705,
+          "reason": "Memory Leak in Background Worker Causing Node Restarts"
+        }
+      ]
+    },
+    {
+      "id": "a15",
+      "category": "answerable",
+      "question": "After a DNS change some customers cannot resolve our API hostname, and it depends on which ISP they use.",
+      "expected": [
+        "incident-15"
+      ],
+      "statusCode": 200,
+      "latencyMs": 4732,
+      "answered": true,
+      "confidence": "High",
+      "diagnosis": "DNS caching issue",
+      "recommendedActions": [
+        "correct the DNS record",
+        "reduce TTL values",
+        "introduce a staging zone for DNS updates"
+      ],
+      "citations": [
+        {
+          "incidentId": "incident-15",
+          "relevance": 0.718,
+          "reason": "similar DNS misconfiguration leading to partial outage"
+        }
+      ]
+    },
+    {
+      "id": "a16",
+      "category": "answerable",
+      "question": "In the middle of an outage we could not see any new entries in our central log search, which slowed down the investigation. Why would logs stop showing up?",
+      "expected": [
+        "incident-16"
+      ],
+      "statusCode": 200,
+      "latencyMs": 8048,
+      "answered": true,
+      "confidence": "High",
+      "diagnosis": "A storage quota was reached in the logging backend, causing ingestion to backpressure and eventually drop data.",
+      "recommendedActions": [
+        "Storage was expanded, retention policies were adjusted, and critical platforms such as logging and metrics were explicitly added to incident response runbooks and paging policies."
+      ],
+      "citations": [
+        {
+          "incidentId": "incident-16",
+          "relevance": 0.604,
+          "reason": "A storage quota was reached in the logging backend, causing ingestion to backpressure and eventually drop data."
+        }
+      ]
+    },
+    {
+      "id": "a17",
+      "category": "answerable",
+      "question": "Some tenants of our multi-tenant app see another tenant's login page after a change to the load balancer rules.",
+      "expected": [
+        "incident-17"
+      ],
+      "statusCode": 200,
+      "latencyMs": 7557,
+      "answered": true,
+      "confidence": "Medium",
+      "diagnosis": "The issue is likely due to a misrouted traffic after a change to the load balancer rules.",
+      "recommendedActions": [
+        "Refactor routing rules to use explicit host and path matches.",
+        "Add a configuration linter to detect overlapping rules.",
+        "Validate routing behavior in a staging environment before rollout."
+      ],
+      "citations": [
+        {
+          "incidentId": "incident-17",
+          "relevance": 0.523,
+          "reason": "A new routing rule used a broad hostname match that overlapped with existing rules, causing requests to hit the wrong rule."
+        }
+      ]
+    },
+    {
+      "id": "a18",
+      "category": "answerable",
+      "question": "An API key was committed by mistake and ended up printed in our CI build output. What should we do?",
+      "expected": [
+        "incident-18"
+      ],
+      "statusCode": 200,
+      "latencyMs": 7067,
+      "answered": false,
+      "confidence": "None",
+      "diagnosis": "Not enough data in ICM history",
+      "recommendedActions": [],
+      "citations": []
+    },
+    {
+      "id": "a19",
+      "category": "answerable",
+      "question": "During a marketing campaign event traffic went up fivefold, consumers fell far behind and time-sensitive events were processed too late.",
+      "expected": [
+        "incident-19"
+      ],
+      "statusCode": 200,
+      "latencyMs": 4340,
+      "answered": false,
+      "confidence": "None",
+      "diagnosis": "Not enough data in ICM history",
+      "recommendedActions": [],
+      "citations": []
+    },
+    {
+      "id": "a20",
+      "category": "answerable",
+      "question": "Customers who upgraded to the newest version of our client library suddenly get 4xx errors from our API.",
+      "expected": [
+        "incident-20"
+      ],
+      "statusCode": 200,
+      "latencyMs": 9194,
+      "answered": true,
+      "confidence": "High",
+      "diagnosis": "The issue is likely due to a serialization change in the client library that did not handle null values correctly, similar to incident-20.",
+      "recommendedActions": [
+        "Check the client library's serialization settings and update them to handle null values correctly.",
+        "Run integration tests against a staging environment to ensure the client library works correctly with the new serialization settings.",
+        "Consider sending a deprecation notice to customers with guidance on upgrading to the previous version of the client library."
+      ],
+      "citations": [
+        {
+          "incidentId": "incident-20",
+          "relevance": 0.557,
+          "reason": "Serialization change in the client library did not handle null values correctly."
+        }
+      ]
+    },
+    {
+      "id": "a21",
+      "category": "answerable",
+      "question": "Our service keeps scaling out and back in every few minutes under normal load, and each scale event causes cold starts.",
+      "expected": [
+        "incident-21"
+      ],
+      "statusCode": 200,
+      "latencyMs": 4756,
+      "answered": false,
+      "confidence": "None",
+      "diagnosis": "Not enough data in ICM history",
+      "recommendedActions": [],
+      "citations": []
+    },
+    {
+      "id": "a22",
+      "category": "answerable",
+      "question": "Browser apps get cross-origin errors calling our API after a security change, while server-to-server calls still work.",
+      "expected": [
+        "incident-22"
+      ],
+      "statusCode": 200,
+      "latencyMs": 8676,
+      "answered": true,
+      "confidence": "High",
+      "diagnosis": "The issue is likely due to a misconfigured CORS policy. The security hardening change modified the allowed origins list but omitted an important wildcard rule, causing browser clients to receive CORS errors when calling the API.",
+      "recommendedActions": [
+        "Restore the missing origin pattern in the CORS policy.",
+        "Update end-to-end tests to run from the same origins as production web apps."
+      ],
+      "citations": [
+        {
+          "incidentId": "incident-22",
+          "relevance": 0.682,
+          "reason": "A security hardening change modified the allowed origins list but omitted an important wildcard rule."
+        }
+      ]
+    },
+    {
+      "id": "a23",
+      "category": "answerable",
+      "question": "Daily reports stopped being produced even though data keeps coming in, and the scheduler shows the jobs as running forever.",
+      "expected": [
+        "incident-23"
+      ],
+      "statusCode": 200,
+      "latencyMs": 9137,
+      "answered": true,
+      "confidence": "High",
+      "diagnosis": "Stuck Batch Job Due to Clock Skew",
+      "recommendedActions": [
+        "Time synchronization settings were fixed across the cluster, and monitoring was added for clock drift.",
+        "The scheduler was updated to use monotonic time for internal coordination."
+      ],
+      "citations": [
+        {
+          "incidentId": "incident-23",
+          "relevance": 0.663,
+          "reason": "The incident describes a stuck batch job due to clock skew, which matches the symptoms described in the question."
+        }
+      ]
+    },
+    {
+      "id": "a24",
+      "category": "answerable",
+      "question": "Only certain accounts see half-finished UI with missing buttons, and we cannot reproduce it with our own test accounts.",
+      "expected": [
+        "incident-24"
+      ],
+      "statusCode": 200,
+      "latencyMs": 4659,
+      "answered": false,
+      "confidence": "None",
+      "diagnosis": "Not enough data in ICM history",
+      "recommendedActions": [],
+      "citations": []
+    },
+    {
+      "id": "a25",
+      "category": "answerable",
+      "question": "The admin page that lists customer accounts takes ages to load, especially for tenants with lots of linked resources.",
+      "expected": [
+        "incident-25"
+      ],
+      "statusCode": 200,
+      "latencyMs": 4462,
+      "answered": false,
+      "confidence": "None",
+      "diagnosis": "Not enough data in ICM history",
+      "recommendedActions": [],
+      "citations": []
+    },
+    {
+      "id": "n01",
+      "category": "near_miss",
+      "question": "Our Kubernetes pods are stuck in CrashLoopBackOff after a node operating system upgrade.",
+      "expected": [],
+      "statusCode": 200,
+      "latencyMs": 15,
+      "answered": false,
+      "confidence": "None",
+      "diagnosis": "Not enough data in ICM history",
+      "recommendedActions": [],
+      "citations": []
+    },
+    {
+      "id": "n02",
+      "category": "near_miss",
+      "question": "A primary database failover took ten minutes and all writes failed during that time. How do we make failover faster?",
+      "expected": [],
+      "statusCode": 200,
+      "latencyMs": 15,
+      "answered": false,
+      "confidence": "None",
+      "diagnosis": "Not enough data in ICM history",
+      "recommendedActions": [],
+      "citations": []
+    },
+    {
+      "id": "n03",
+      "category": "near_miss",
+      "question": "Our mobile app crashes on launch for Android users right after the latest store release.",
+      "expected": [],
+      "statusCode": 200,
+      "latencyMs": 13,
+      "answered": false,
+      "confidence": "None",
+      "diagnosis": "Not enough data in ICM history",
+      "recommendedActions": [],
+      "citations": []
+    },
+    {
+      "id": "n04",
+      "category": "near_miss",
+      "question": "A network partition between our two datacenters left both sides thinking they were primary, and data diverged.",
+      "expected": [],
+      "statusCode": 200,
+      "latencyMs": 14,
+      "answered": false,
+      "confidence": "None",
+      "diagnosis": "Not enough data in ICM history",
+      "recommendedActions": [],
+      "citations": []
+    },
+    {
+      "id": "n05",
+      "category": "near_miss",
+      "question": "Our cloud bill doubled overnight and we think an untagged storage account is responsible. How do we find it?",
+      "expected": [],
+      "statusCode": 200,
+      "latencyMs": 14,
+      "answered": false,
+      "confidence": "None",
+      "diagnosis": "Not enough data in ICM history",
+      "recommendedActions": [],
+      "citations": []
+    },
+    {
+      "id": "o01",
+      "category": "off_topic",
+      "question": "How do I configure Kubernetes pod autoscaling for a GPU training workload?",
+      "expected": [],
+      "statusCode": 200,
+      "latencyMs": 14,
+      "answered": false,
+      "confidence": "None",
+      "diagnosis": "Not enough data in ICM history",
+      "recommendedActions": [],
+      "citations": []
+    },
+    {
+      "id": "o02",
+      "category": "off_topic",
+      "question": "Write a short poem about Monday mornings.",
+      "expected": [],
+      "statusCode": 200,
+      "latencyMs": 14,
+      "answered": false,
+      "confidence": "None",
+      "diagnosis": "Not enough data in ICM history",
+      "recommendedActions": [],
+      "citations": []
+    },
+    {
+      "id": "o03",
+      "category": "off_topic",
+      "question": "What is the capital of Australia?",
+      "expected": [],
+      "statusCode": 200,
+      "latencyMs": 14,
+      "answered": false,
+      "confidence": "None",
+      "diagnosis": "Not enough data in ICM history",
+      "recommendedActions": [],
+      "citations": []
+    },
+    {
+      "id": "o04",
+      "category": "off_topic",
+      "question": "How do I center a div horizontally and vertically in CSS?",
+      "expected": [],
+      "statusCode": 200,
+      "latencyMs": 14,
+      "answered": false,
+      "confidence": "None",
+      "diagnosis": "Not enough data in ICM history",
+      "recommendedActions": [],
+      "citations": []
+    },
+    {
+      "id": "o05",
+      "category": "off_topic",
+      "question": "Can you recommend a good laptop for programming?",
+      "expected": [],
+      "statusCode": 200,
+      "latencyMs": 17,
+      "answered": false,
+      "confidence": "None",
+      "diagnosis": "Not enough data in ICM history",
+      "recommendedActions": [],
+      "citations": []
+    }
+  ]
+}

@@ -2,6 +2,7 @@ using IcmChatApi.Answering;
 using IcmChatApi.Models;
 using IcmChatApi.Retrieval;
 using Microsoft.Extensions.AI;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using IcmChatApi.Tests.TestDoubles;
 
@@ -109,5 +110,28 @@ public class IcmAssistantTests
         Assert.Contains("<incident id=\"incident-07\" title=\"File Storage Unavailability After Metadata Service Upgrade\">", message);
         Assert.Contains("Customers could not upload or download files", message);
         Assert.EndsWith("Question: Why could customers not upload files?", message);
+    }
+
+    [Fact]
+    public async Task Correct_diagnosis_without_citations_is_refused_and_logged_as_a_model_problem()
+    {
+        // Seen in the answer eval: llama3.2 diagnosed correctly from the incident but left citations empty.
+        var chat = new FakeChatClient("""{"diagnosis":"TLS mismatch.","recommendedActions":["Roll back."],"citations":[]}""");
+        var logger = new CapturingLogger<IcmAssistant>();
+
+        var result = await new IcmAssistant(chat, new FakeRetriever([Incident07]), logger)
+            .AskAsync("Why could customers not upload files?", CancellationToken.None);
+
+        Assert.False(result.Answered);
+        var warning = Assert.Single(logger.Entries, e => e.Level == LogLevel.Warning);
+        Assert.Contains("cited none of the 1 retrieved incidents", warning.Message);
+        Assert.Contains("incident-07", warning.Message);
+    }
+
+    [Fact]
+    public void System_prompt_requires_citations()
+    {
+        // Measured: without this rule 9/25 answerable questions were refused (evals/results/answers-local-no-cite-rule.md).
+        Assert.Contains("Always cite every provided incident you used", IcmAssistant.SystemPrompt);
     }
 }

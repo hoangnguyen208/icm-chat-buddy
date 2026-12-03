@@ -23,6 +23,7 @@
         <!-- Eval metric math is pure; compile it here so it is tested without the eval project's Aspire dependencies. -->
         <Compile Include="..\..\evals\IcmChatBuddy.Evals\RetrievalMetrics.cs" Link="Evals\Linked\RetrievalMetrics.cs" />
         <Compile Include="..\..\evals\IcmChatBuddy.Evals\GoldenSet.cs" Link="Evals\Linked\GoldenSet.cs" />
+        <Compile Include="..\..\evals\IcmChatBuddy.Evals\AnswerMetrics.cs" Link="Evals\Linked\AnswerMetrics.cs" />
         <None Include="..\..\evals\golden.json" Link="Data\golden.json" CopyToOutputDirectory="PreserveNewest" />
     </ItemGroup>
 

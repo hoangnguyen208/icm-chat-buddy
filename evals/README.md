@@ -17,14 +17,18 @@ Rules for adding questions:
 
 ## Running
 
+Needs Docker. Each run starts the AppHost (Ollama, SQLite vector store, ingestion, API), waits until every incident
+is indexed, and writes `results/<mode>-<label>.json` (full data) and `.md` (summary).
+
 ```
-dotnet run --project evals/IcmChatBuddy.Evals -- local
+dotnet run --project evals/IcmChatBuddy.Evals -- retrieval local   # retrieval only, no LLM: about 2 minutes
+dotnet run --project evals/IcmChatBuddy.Evals -- answers local     # full answers over HTTP: about 10 minutes on CPU
 ```
 
-Needs Docker; starts the AppHost (Ollama, SQLite vector store, ingestion), waits until every incident is indexed,
-and runs each question through the production `IncidentRetriever` with no threshold, so every threshold candidate
-is evaluated offline from the same scores. Writes `results/retrieval-<label>.json` and `.md` (about 2 minutes once
-images and models are cached).
+### Retrieval
+
+Each question goes through the production `IncidentRetriever` with no threshold, so every threshold candidate is
+evaluated offline from the same scores.
 
 | Metric | Meaning |
 |---|---|
@@ -34,3 +38,16 @@ images and models are cached).
 
 The recommended threshold is the best balanced accuracy, taking the middle of tied values so it is not on the edge
 of the good range. Results are measurements to read, not pass/fail tests: check the margins in the per-question table.
+
+### Answers
+
+Each question goes through `POST /api/chat`, one at a time. One unmeasured warm-up request loads the model first,
+and the Redis response cache is flushed before measuring (a cache hit would report fake latency).
+
+| Metric | Meaning |
+|---|---|
+| Answered correctly | Answered and cited the expected incident |
+| Citation precision | Share of citations that are the expected incident or listed as related (`also`) |
+| Correct refusals | Near-miss/off-topic questions answered with "Not enough data in ICM history" |
+| Errors | Non-200 responses; 502 = the model returned an invalid answer twice |
+| Latency p50/p95 | Nearest-rank, all requests and answered-only (refusals skip the LLM and would hide its cost) |

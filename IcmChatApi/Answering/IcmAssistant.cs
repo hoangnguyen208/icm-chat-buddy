@@ -60,6 +60,15 @@ public sealed class IcmAssistant
                 validated.DroppedCitationIds);
         }
 
+        if (!validated.Answered)
+        {
+            // Retrieval found evidence but the model produced no usable citation (the eval showed small models
+            // often leave citations empty after a correct diagnosis). Distinct from the "nothing retrieved" refusal.
+            _logger.LogWarning(
+                "Model cited none of the {RetrievedCount} retrieved incidents ({RetrievedIds}); refusing",
+                retrieved.Count, retrieved.Select(r => r.IncidentId));
+        }
+
         _logger.LogInformation(
             "Answered: {Answered}, citations: {CitationCount}, confidence: {Confidence}",
             validated.Answered, validated.Citations.Count, validated.Confidence);
@@ -106,7 +115,7 @@ public sealed class IcmAssistant
 
     private static string Truncate(string text, int max) => text.Length <= max ? text : text[..max] + "...";
 
-    private const string SystemPrompt =
+    internal const string SystemPrompt =
         """
         You are ICM Buddy, an assistant that helps engineers diagnose IT incidents using ONLY the historical ICM incidents provided in the user message.
 
@@ -114,6 +123,7 @@ public sealed class IcmAssistant
         - Use only facts stated in the provided incidents. Do not use outside knowledge. Do not guess.
         - Cite only incident IDs that appear in the provided incidents, copied exactly (for example: incident-03).
         - Cite only incidents that actually support the diagnosis. Leave out provided incidents that are unrelated to the question.
+        - Always cite every provided incident you used for the diagnosis or the actions. An answer without citations is rejected.
         - If none of the provided incidents is relevant to the question, return an empty citations list.
         - Recommended actions must be actions that were taken in the cited incidents.
         """;
