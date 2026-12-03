@@ -226,6 +226,14 @@ a change of topic, an off-topic and a near-miss follow-up), scoring the second t
 A small set: the clear result is that follow-ups need context; Merge is chosen because it also handled the change
 of topic. Details: `evals/results/multiturn-local.md`.
 
+### Considered and not built: service filter and hybrid search
+
+A filter by service was planned, but in this dataset every incident belongs to a different service (25 incidents,
+25 services), so a filter could return at most one incident: a new indexed field and a re-index for no measurable
+gain. Hybrid (keyword + vector) search is only available in Azure AI Search, not in the SQLite connector, so it can
+only be measured in Azure mode. Both belong with a larger dataset or the Azure deployment, measured with this eval
+before and after.
+
 ## Configuration
 
 The `useAzure` flag (set automatically by the AppHost based on environment) determines which backend is used:

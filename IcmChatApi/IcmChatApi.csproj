@@ -12,6 +12,11 @@
         <PackageReference Include="Aspire.Azure.Search.Documents" Version="13.6.5" />
         <PackageReference Include="Aspire.StackExchange.Redis.DistributedCaching" Version="13.6.5" />
         <PackageReference Include="CommunityToolkit.Aspire.OllamaSharp" Version="13.6.1" />
+      <!-- Pinned: 1.16+ requires Microsoft.Extensions.VectorData.Abstractions 10.7+, and the Semantic Kernel vector
+           connectors (1.74.0-preview, the latest) were built against 10.1: with 1.28 the retrieval eval failed with
+           MissingMethodException (VectorSearchOptions.get_OldFilter). 1.15 needs only VectorData 9.7 and M.E.AI 10.6.
+           Upgrade together with the connectors. -->
+      <PackageReference Include="Microsoft.Agents.AI" Version="1.15.0" />
         <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.15" />
         <PackageReference Include="Microsoft.SemanticKernel.Connectors.AzureAISearch" Version="1.74.0-preview" />
         <PackageReference Include="Microsoft.SemanticKernel.Connectors.SqliteVec" Version="1.74.0-preview" />
