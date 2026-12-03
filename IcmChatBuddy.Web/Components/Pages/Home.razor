@@ -84,7 +84,7 @@
                 else if (!turn.Answer.Answered)
                 {
                     <div class="card refusal">
-                        <b>Not enough data in ICM history.</b>
+                        <b>Not enough data in ICM history.</b>@(" ")
                         @if (turn.Incidents is { Count: > 0 } || turn.Investigate)
                         {
                             <text>Similar incidents were found, but none supported an answer to this exact question. Try adding details, such as symptoms, errors or recent changes.</text>
@@ -145,11 +145,12 @@
 </div>
 
 @code {
-    // Each one was answered with the expected incident in a live run (streaming check, multi-turn eval m01/m02).
+    // Golden-set questions (a03, a02, a04) answered with the expected incident in every eval run. The file-upload
+    // question used before was refused in 2 of its 4 live runs (the model cited nothing): run-to-run variation.
     private static readonly string[] Examples =
     [
-        "In one region customers cannot upload or download files and get generic 500 errors after we upgraded an internal service.",
         "During a big promotion our product pages throw 500s and time out, and the database is suddenly flooded with reads after a configuration change.",
+        "Right after we rotated our token signing certificate, nobody can log in because newly issued tokens fail validation. What should we check?",
         "Emails reach some users hours late while push and SMS notifications are on time. A new job was deployed recently.",
     ];
 

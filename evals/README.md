@@ -15,6 +15,13 @@ Rules for adding questions:
   it does not measure refusal and should be left out.
 - `tests/IcmChatApi.Tests/Evals/GoldenSetTests.cs` checks the file against the incident catalog on every test run.
 
+Two smaller sets measure specific features:
+
+| File | Content | Used by |
+|---|---|---|
+| `golden-multiturn.json` | 8 two-turn conversations: 5 follow-ups without a subject, a change of topic, an off-topic and a near-miss follow-up | `multiturn` |
+| `golden-multiproblem.json` | 6 reports with two unrelated problems; a complete answer cites both expected incidents | `investigate` |
+
 ## Running
 
 Needs Docker. Each run starts the AppHost (Ollama, SQLite vector store, ingestion, API), waits until every incident
@@ -24,7 +31,26 @@ is indexed, and writes `results/<mode>-<label>.json` (full data) and `.md` (summ
 dotnet run --project evals/IcmChatBuddy.Evals -- retrieval local   # retrieval only, no LLM: about 2 minutes
 dotnet run --project evals/IcmChatBuddy.Evals -- answers local     # full answers over HTTP: about 10 minutes on CPU
 dotnet run --project evals/IcmChatBuddy.Evals -- quality local     # LLM-judged quality of results/answers-local.json
+dotnet run --project evals/IcmChatBuddy.Evals -- multiturn         # follow-up strategies, a fresh system each: about 15 minutes
+dotnet run --project evals/IcmChatBuddy.Evals -- investigate       # pipeline vs investigation workflow: about 30 minutes
 ```
+
+### Multi-turn (`multiturn`)
+
+Runs every conversation once per follow-up retrieval strategy (`Retrieval:FollowUp`: CurrentOnly, Combined, Merge),
+each on a fresh system, and scores the second turn: it must cite the expected incident, or refuse when none is
+expected. Result: `results/multiturn-local.md`.
+
+### Investigation (`investigate`)
+
+1. Each two-problem report through `/api/chat` and `/api/chat/investigate`, 3 rounds with the response cache emptied
+   before each round: CPU inference varies between runs even at temperature 0, so one run per question would mislead.
+   Scores: both expected incidents cited, at least one cited, refusals, wrong citations, how often the workflow split
+   the report, latency.
+2. The standard golden set through the workflow once, compared with the pipeline's answers eval
+   (`results/answers-m3.json`), to see what the workflow costs on single-problem questions.
+
+Result: `results/investigate-local.md`.
 
 ### Retrieval
 
