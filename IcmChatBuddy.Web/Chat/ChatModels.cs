@@ -12,7 +12,8 @@ public sealed record ChatAnswer(
     IReadOnlyList<string> RecommendedActions,
     IReadOnlyList<ChatCitation> Citations,
     string Confidence,
-    string ConversationId);
+    string ConversationId,
+    IReadOnlyList<string>? Searches = null); // investigation only: the problems the report was split into
 
 /// <summary>What the stream delivered so far, in order: Retrieved, then Answer or Failed.</summary>
 public abstract record ChatEvent;

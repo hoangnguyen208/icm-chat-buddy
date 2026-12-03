@@ -32,7 +32,22 @@
                 <div class="question">@turn.Question</div>
 
                 <div class="evidence">
-                    @if (turn.Incidents is null)
+                    @if (turn.Investigate)
+                    {
+                        @if (turn.Answer?.Searches is { Count: > 1 } problems)
+                        {
+                            <span class="label">Problems investigated</span>
+                            @foreach (var problem in problems)
+                            {
+                                <span class="chip">@problem</span>
+                            }
+                        }
+                        else if (turn.Answer is null && turn.Error is null)
+                        {
+                            <span class="pending">Splitting the report into problems and investigating each one… (slower)</span>
+                        }
+                    }
+                    else if (turn.Incidents is null)
                     {
                         @if (turn.Error is null)
                         {
@@ -61,7 +76,7 @@
                 }
                 else if (turn.Answer is null)
                 {
-                    @if (turn.Incidents is { Count: > 0 })
+                    @if (turn.Incidents is { Count: > 0 } && !turn.Investigate)
                     {
                         <div class="card pending">Writing the answer…</div>
                     }
@@ -70,7 +85,7 @@
                 {
                     <div class="card refusal">
                         <b>Not enough data in ICM history.</b>
-                        @if (turn.Incidents is { Count: > 0 })
+                        @if (turn.Incidents is { Count: > 0 } || turn.Investigate)
                         {
                             <text>Similar incidents were found, but none supported an answer to this exact question. Try adding details, such as symptoms, errors or recent changes.</text>
                         }
@@ -120,7 +135,12 @@
     <form class="composer" @onsubmit="SubmitAsync">
         <textarea @bind="_input" @bind:event="oninput" rows="2" maxlength="2000" disabled="@_busy"
                   placeholder="@(_conversationId is null ? "Describe the incident…" : "Ask a follow-up…")"></textarea>
-        <button type="submit" class="btn-primary" disabled="@(_busy || _input.Trim().Length < 3)">Ask</button>
+        <div class="composer-actions">
+            <button type="submit" class="btn-primary" disabled="@(_busy || _input.Trim().Length < 3)">Ask</button>
+            <label class="toggle" title="One answer per problem, citing an incident for each. Slower; use it only when several things are broken at once.">
+                <input type="checkbox" @bind="_investigate" disabled="@_busy" /> Several problems
+            </label>
+        </div>
     </form>
 </div>
 
@@ -133,9 +153,10 @@
         "Emails reach some users hours late while push and SMS notifications are on time. A new job was deployed recently.",
     ];
 
-    private sealed class Turn(string question)
+    private sealed class Turn(string question, bool investigate)
     {
         public string Question { get; } = question;
+        public bool Investigate { get; } = investigate;
         public IReadOnlyList<RetrievedIncident>? Incidents { get; set; }
         public ChatAnswer? Answer { get; set; }
         public string? Error { get; set; }
@@ -146,6 +167,7 @@
     private string _input = "";
     private string? _conversationId;
     private bool _busy;
+    private bool _investigate; // measured: better for multi-problem reports, worse as a default (README)
 
     [CascadingParameter(Name = "ClientIp")]
     private string? ClientIp { get; set; }
@@ -160,7 +182,7 @@
             return;
         }
 
-        var turn = new Turn(question);
+        var turn = new Turn(question, _investigate);
         _turns.Add(turn);
         _input = "";
         _busy = true;
@@ -168,7 +190,7 @@
 
         try
         {
-            await foreach (var e in Api.AskAsync(question, _conversationId, ClientIp, _disposed.Token))
+            await foreach (var e in Api.AskAsync(question, _conversationId, ClientIp, _disposed.Token, turn.Investigate))
             {
                 switch (e)
                 {

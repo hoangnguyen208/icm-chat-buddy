@@ -41,7 +41,7 @@ h1:focus { outline: none; }
 
 .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 1rem 1.2rem; }
 .card h2 { font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 1rem 0 .4rem; }
-.card p { margin: 0; line-height: 1.5; }
+.card p { margin: 0; line-height: 1.5; white-space: pre-line; } /* investigation: one paragraph per problem */
 .card ol { margin: 0; padding-left: 1.3rem; line-height: 1.6; }
 .answer-head { display: flex; justify-content: space-between; align-items: baseline; }
 .answer-head h2 { margin-top: 0; }
@@ -59,6 +59,8 @@ h1:focus { outline: none; }
 .reason { color: var(--muted); font-size: .9rem; margin-top: .2rem; }
 
 .composer { position: sticky; bottom: 0; display: flex; gap: .6rem; padding: 1rem 0 1.25rem; background: linear-gradient(transparent, var(--bg) 25%); }
+.composer-actions { display: flex; flex-direction: column; gap: .4rem; align-items: stretch; }
+.toggle { font-size: .8rem; color: var(--muted); display: flex; align-items: center; gap: .3rem; white-space: nowrap; cursor: pointer; }
 .composer textarea { flex: 1; resize: none; font: inherit; padding: .7rem .9rem; border: 1px solid var(--border); border-radius: 10px; }
 .composer textarea:focus { outline: 2px solid var(--accent-soft); border-color: var(--accent); }
 

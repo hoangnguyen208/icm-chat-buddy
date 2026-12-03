@@ -12,10 +12,14 @@ public sealed class ChatApiClient(HttpClient http, ILogger<ChatApiClient> logger
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 
     /// <param name="clientIp">The browser's address, forwarded so each user gets their own rate-limit bucket.</param>
+    /// <param name="investigate">
+    /// Several problems in one report: POST /api/chat/investigate (one answer per problem, slower, not streamed).
+    /// </param>
     public async IAsyncEnumerable<ChatEvent> AskAsync(
-        string query, string? conversationId, string? clientIp, [EnumeratorCancellation] CancellationToken ct)
+        string query, string? conversationId, string? clientIp, [EnumeratorCancellation] CancellationToken ct,
+        bool investigate = false)
     {
-        using var request = new HttpRequestMessage(HttpMethod.Post, "/api/chat/stream")
+        using var request = new HttpRequestMessage(HttpMethod.Post, investigate ? "/api/chat/investigate" : "/api/chat/stream")
         {
             Content = JsonContent.Create(new { query, conversationId }),
         };
@@ -29,6 +33,13 @@ public sealed class ChatApiClient(HttpClient http, ILogger<ChatApiClient> logger
         if (!response.IsSuccessStatusCode)
         {
             yield return new Failed(await DescribeAsync(response, ct));
+            yield break;
+        }
+
+        if (investigate)
+        {
+            yield return new Answer(await response.Content.ReadFromJsonAsync<ChatAnswer>(Json, ct)
+                                    ?? throw new JsonException("Empty answer."));
             yield break;
         }
 
@@ -61,6 +72,11 @@ public sealed class ChatApiClient(HttpClient http, ILogger<ChatApiClient> logger
         if (response.StatusCode == HttpStatusCode.BadRequest)
         {
             return "Please ask a question of 3 to 2000 characters.";
+        }
+
+        if (response.StatusCode == HttpStatusCode.BadGateway)
+        {
+            return "The language model returned an invalid answer. Please try again.";
         }
 
         logger.LogWarning("Chat API returned {StatusCode}: {Body}", (int)response.StatusCode, await response.Content.ReadAsStringAsync(ct));

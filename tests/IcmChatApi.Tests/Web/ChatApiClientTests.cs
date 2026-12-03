@@ -108,4 +108,34 @@ public class ChatApiClientTests
 
         Assert.False(handler.Request!.Headers.Contains("X-Forwarded-For"));
     }
+
+    [Fact]
+    public async Task Investigate_posts_to_the_workflow_and_returns_the_answer_with_its_problems()
+    {
+        var (client, handler) = Create(new HttpResponseMessage(HttpStatusCode.OK)
+        {
+            Content = new StringContent(
+                """{"answered":true,"diagnosis":"a: x\n\nb: y","recommendedActions":[],"citations":[],"confidence":"Medium","conversationId":"c1","searches":["a","b"]}""",
+                Encoding.UTF8, "application/json"),
+        });
+
+        var events = new List<ChatEvent>();
+        await foreach (var e in client.AskAsync("Two things broke.", null, null, TestContext.Current.CancellationToken, investigate: true))
+        {
+            events.Add(e);
+        }
+
+        Assert.Equal("/api/chat/investigate", handler.Request!.RequestUri!.AbsolutePath);
+        Assert.Equal(["a", "b"], Assert.IsType<Answer>(Assert.Single(events)).Value.Searches);
+    }
+
+    [Fact]
+    public async Task Invalid_model_output_is_explained()
+    {
+        var (client, _) = Create(new HttpResponseMessage(HttpStatusCode.BadGateway));
+
+        var failed = Assert.IsType<Failed>(Assert.Single(await CollectAsync(client)));
+
+        Assert.Equal("The language model returned an invalid answer. Please try again.", failed.Message);
+    }
 }
