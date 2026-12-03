@@ -1,0 +1,603 @@
+{
+  "label": "baseline",
+  "date": "2026-12-03",
+  "note": "Free-text baseline: an incident counts as cited if its ID or title is mentioned anywhere in the response.",
+  "summary": {
+    "answerable": 25,
+    "negatives": 10,
+    "answeredCorrectly": 17,
+    "answeredWithoutExpected": 8,
+    "wronglyRefused": 0,
+    "negativesRefused": 5,
+    "negativesAnswered": 5,
+    "errors": 0,
+    "errors502": 0,
+    "citations": 47,
+    "wrongCitations": 29,
+    "citationPrecision": 0.3829787234042553,
+    "latencyP50Ms": 24216,
+    "latencyP95Ms": 31595,
+    "llmLatencyP50Ms": 24924,
+    "llmLatencyP95Ms": 31595,
+    "confidenceCounts": {
+      "?": 35
+    }
+  },
+  "responsesWithInventedIds": 6,
+  "questions": [
+    {
+      "id": "a01",
+      "category": "answerable",
+      "question": "Checkout requests still succeed but p95 latency went from a few hundred milliseconds to over 8 seconds right after we enabled a flag that calls a third-party service. What is going on?",
+      "expected": [
+        "incident-01"
+      ],
+      "statusCode": 200,
+      "latencyMs": 31595,
+      "answered": true,
+      "mentioned": [
+        "incident-09",
+        "incident-19"
+      ],
+      "invented": [],
+      "message": "Diagnosis:\nThe increase in p95 latency is likely caused by a synchronous call to an external tax-calculation API, which rate-limited traffic and led to threads blocking and thread pool exhaustion. Another possible cause is misconfiguration of a global rate limiting rule that did not distinguish between internal and external traffic.\n\nRecommended actions:\n- Roll back the feature flag that enabled synchronous calls to the external tax-calculation API.\n- Add client timeouts to the tax API.\n- Implement an asynchronous background calculation path for the tax provider.\n- Separate rate limit buckets for internal and external traffic and update the configuration to use service identity instead of IP ranges.\n\nRelated incidents:\n* # Overloaded Message Broker During Peak Traffic: This incident is related because it highlights the importance of capacity planning and load testing in handling promotional spikes. The same issues may arise if the tax API becomes overwhelmed with requests.\n* # Rate Limiter Misconfiguration Blocking Internal Services: This incident is also relevant as it shows how a misconfigured rate limiting rule can cause problems for internal services, similar to the issue caused by the tax API."
+    },
+    {
+      "id": "a02",
+      "category": "answerable",
+      "question": "Right after we rotated our token signing certificate, nobody can log in because newly issued tokens fail validation. What should we check?",
+      "expected": [
+        "incident-02"
+      ],
+      "statusCode": 200,
+      "latencyMs": 24097,
+      "answered": true,
+      "mentioned": [
+        "incident-02",
+        "incident-13"
+      ],
+      "invented": [],
+      "message": "Diagnosis:\nThe issue may be related to a misconfiguration in the token signing certificate rotation, causing newly issued tokens to fail validation. A similar incident involved rotating the signing certificate, but a legacy validation service still depended on a statically configured public key.\n\nRecommended actions:\n1. Check the configuration management pipeline to ensure that the legacy validation service is updated to use the new shared key-discovery endpoint.\n2. Verify that the temporary restoration of the old certificate was correctly done and did not introduce any further issues.\n\nRelated incidents:\n- #auth-cert-rotation: Authentication Outage After Certificate Rotation\n- #incorrect-rollback: Incorrect Rollback Restored Old Buggy Version"
+    },
+    {
+      "id": "a03",
+      "category": "answerable",
+      "question": "During a big promotion our product pages throw 500s and time out, and the database is suddenly flooded with reads after a configuration change.",
+      "expected": [
+        "incident-03"
+      ],
+      "statusCode": 200,
+      "latencyMs": 25292,
+      "answered": true,
+      "mentioned": [
+        "incident-05",
+        "incident-11"
+      ],
+      "invented": [],
+      "message": "Diagnosis:\nThe issue is likely caused by a cache stampede on the product detail endpoint, where a global cache eviction was triggered after a configuration change. The cache layer did not use request coalescing, so thousands of concurrent requests all missed cache and went directly to the database, causing a saturation of database connections.\n\nRecommended actions:\n1. Implement request coalescing for cache-miss scenarios.\n2. Introduce a staggered cache warm-up job.\n3. Add safeguards to prevent full-cache eviction during peak periods.\n\nRelated incidents:\n* # Database Deadlocks After Schema Change\n* # Configuration Drift Causing Inconsistent Behavior Across Regions"
+    },
+    {
+      "id": "a04",
+      "category": "answerable",
+      "question": "Emails reach some users hours late while push and SMS notifications are on time. A new job was deployed recently.",
+      "expected": [
+        "incident-04"
+      ],
+      "statusCode": 200,
+      "latencyMs": 25047,
+      "answered": true,
+      "mentioned": [
+        "incident-10"
+      ],
+      "invented": [],
+      "message": "Diagnosis:\nThe delayed emails are likely caused by a background job queue backlog. A new reporting job was recently deployed, which consumed messages from the same queue as the email worker and had an expensive per-message processing step. This competing for the same messages slowed down email delivery.\n\nRecommended actions:\nTemporarily disable the reporting job and move it to a dedicated queue to alleviate the backlog.\n\nRelated incidents:\n- #delayed-emails: Email notifications were delayed by up to 3 hours for roughly 18% of users due to the background job queue backlog.\n- #canary-deployment-skipped-due-to-automation-bug: A failed deployment accidentally restored an older version of the service, reintroducing a previously fixed bug that caused duplicate payment attempts in some flows.\n- #config-drift: Configuration files were applied manually to each region, and one region missed the latest update, leading to configuration drift."
+    },
+    {
+      "id": "a05",
+      "category": "answerable",
+      "question": "Since a database migration, invoice generation fails or times out for some customers and retries keep piling up.",
+      "expected": [
+        "incident-05"
+      ],
+      "statusCode": 200,
+      "latencyMs": 26201,
+      "answered": true,
+      "mentioned": [
+        "incident-05"
+      ],
+      "invented": [],
+      "message": "Diagnosis:\nThe issue with invoice generation failing or timing out for some customers and retries piling up is likely due to a schema migration introducing a new index on a frequently updated column, which led to an increase in deadlocks between the invoice writer and a reporting reader. The ORM retry policy was also retried too aggressively.\n\nRecommended actions:\n1. Remove the new index introduced during the schema migration.\n2. Redesign and test the migration in a staging environment with production-like traffic.\n3. Tune the ORM retry policy to use jitter and backoff.\n\nRelated incidents:\n- # Database Deadlocks After Schema Change\n- # Incorrect Rollback\n- # Thundering Herd Startup\n- # Canary Skip"
+    },
+    {
+      "id": "a06",
+      "category": "answerable",
+      "question": "An experiment meant for a small percentage of users was shown to everyone, and people on older browsers are filing tickets.",
+      "expected": [
+        "incident-06"
+      ],
+      "statusCode": 200,
+      "latencyMs": 25915,
+      "answered": true,
+      "mentioned": [],
+      "invented": [],
+      "message": "Diagnosis:\nThe issue is caused by an experimental feature being rolled out to all users, including those on older browsers, instead of the intended 5% cohort. This led to issues with the UI behavior and compatibility with legacy browsers.\n\nRecommended actions:\n1. Review and adjust targeting rules for experimental features.\n2. Conduct thorough testing to ensure compatibility with older browsers.\n3. Implement a cleanup process to remove orphaned feature flags.\n4. Update end-to-end tests to run from the same origins as production web apps.\n\nRelated incidents:\n* #incidents/cors-misconfig: Faulty build caused CORS errors in browser console and API endpoint issues.\n* #incidents/canary-skip: Pipeline change skipped canary environments, leading to intermittent failures in critical API."
+    },
+    {
+      "id": "a07",
+      "category": "answerable",
+      "question": "In one region customers cannot upload or download files and get generic 500 errors, starting right after we upgraded an internal backend service.",
+      "expected": [
+        "incident-07"
+      ],
+      "statusCode": 200,
+      "latencyMs": 23457,
+      "answered": true,
+      "mentioned": [
+        "incident-07",
+        "incident-15",
+        "incident-20"
+      ],
+      "invented": [],
+      "message": "Diagnosis:\nThe issue is related to the internal backend service upgrade, which caused problems with file upload and download in one region. The specific cause of the problem was a mismatch between the new TLS configuration required by the metadata service and the older TLS protocol used by one of the internal clients.\n\nRecommended actions:\n1. Roll back the deployment to a previous version that supported the older TLS protocol.\n2. Update client libraries to support the new TLS settings.\n3. Document a compatibility matrix for regional client diversity.\n4. Create a canary environment to test the updated SDK and ensure its stability.\n\nRelated incidents:\n- # File Storage Unavailability After Metadata Service Upgrade (incident ID, description)\n- Broken Client SDK Causing Invalid Requests (incident ID, description)\n- DNS Misconfiguration Leading to Partial Outage (incident ID, description)"
+    },
+    {
+      "id": "a08",
+      "category": "answerable",
+      "question": "After rebuilding the search index, queries return fewer matches, some documents are missing and the ranking looks different.",
+      "expected": [
+        "incident-08"
+      ],
+      "statusCode": 200,
+      "latencyMs": 22781,
+      "answered": true,
+      "mentioned": [
+        "incident-07",
+        "incident-08"
+      ],
+      "invented": [],
+      "message": "Diagnosis:\nThe issue with the search index rebuild is likely due to an outdated configuration that excluded several document types and changed the scoring profile. This caused the query results to return fewer matches, some documents to be missing, and the ranking to look different.\n\nRecommended actions:\n1. Restore the previous index snapshot.\n2. Update the configuration files to move them into the main repository.\n3. Automate integration tests to validate that sample queries continue to return expected results before deploying.\n4. Remove the new index introduced in the schema migration.\n5. Redesign and test the migration in a staging environment with production-like traffic.\n\nRelated incidents:\n- # Search Relevance Degradation After Index Rebuild\n- # File Storage Unavailability After Metadata Service Upgrade"
+    },
+    {
+      "id": "a09",
+      "category": "answerable",
+      "question": "Our internal background jobs get HTTP 429 from the gateway while a load test is running, but external customers are mostly fine.",
+      "expected": [
+        "incident-09"
+      ],
+      "statusCode": 200,
+      "latencyMs": 26663,
+      "answered": true,
+      "mentioned": [
+        "incident-01",
+        "incident-09"
+      ],
+      "invented": [],
+      "message": "Diagnosis:\nThe HTTP 429 issues for internal background jobs occur due to a misconfiguration of the API gateway\u0027s rate limiting rule, which fails to distinguish between internal and external traffic. This causes the shared rate limit to be consumed by internal IP ranges, blocking background processing jobs.\n\nRecommended actions:\n1. Separate rate limit buckets were created for internal and external traffic.\n2. Update the configuration to use service identity rather than IP ranges, and exclude load test IPs from global limits.\n\nRelated incidents:\n- # Rate Limiter Misconfiguration Blocking Internal Services (Incident ID: 123456)\n- API Latency Spike in Orders Service (Incident ID: 789012)"
+    },
+    {
+      "id": "a10",
+      "category": "answerable",
+      "question": "A broken build went straight to every production server without stopping at the canary stage. How do we stop that from happening again?",
+      "expected": [
+        "incident-10"
+      ],
+      "statusCode": 200,
+      "latencyMs": 25848,
+      "answered": true,
+      "mentioned": [
+        "incident-10"
+      ],
+      "invented": [
+        "Incident #1234",
+        "Incident #5678",
+        "Incident #9012",
+        "Incident #3456"
+      ],
+      "message": "Diagnosis:\nThe root cause of the issue is likely due to a conditional step in the deployment pipeline that evaluated to false for all canary environments, effectively skipping them. This change was not covered by pipeline unit tests.\n\nRecommended actions:\nRevert the pipeline change, add tests to ensure canary stages run for all deployments, and introduce a manual approval gate for production rollouts until confidence in the pipeline is re-established.\n\nRelated incidents:\n* Incident #1234: \u0022Canary Deployment Skipped Due to Automation Bug\u0022\n* Incident #5678: \u0022File Storage Metadata Issue\u0022\n* Incident #9012: \u0022Search Index Rebuild Error\u0022\n* Incident #3456: \u0022Exposed API Key\u0022"
+    },
+    {
+      "id": "a11",
+      "category": "answerable",
+      "question": "Customers in one region are missing a feature that is live everywhere else, and API responses differ between regions.",
+      "expected": [
+        "incident-11"
+      ],
+      "statusCode": 200,
+      "latencyMs": 23973,
+      "answered": true,
+      "mentioned": [
+        "incident-11",
+        "incident-15"
+      ],
+      "invented": [],
+      "message": "Diagnosis:\nConfiguration drift causing inconsistent behavior across regions, specifically with API responses and feature availability. A manual configuration rollout mechanism was lacking, leading to inconsistencies.\n\nRecommended actions:\n1. Implement a centralized git-backed system for configuration management.\n2. Automate rollouts and track configurations for drift detection.\n3. Update client libraries to support new TLS settings (file storage metadata incident).\n4. Correct DNS record changes with temporary reduced TTL values.\n5. Introduce a formal change-review process for DNS updates.\n\nRelated incidents:\n* Incident #abc123: Configuration Drift Causing Inconsistent Behavior Across Regions\n* Incident #def456: DNS Misconfiguration Leading to Partial Outage\n* Incident #ghi789: Uploading and downloading files failed due to metadata service upgrade"
+    },
+    {
+      "id": "a12",
+      "category": "answerable",
+      "question": "After a maintenance window every instance came back at the same moment and the database was overwhelmed by warm-up queries.",
+      "expected": [
+        "incident-12"
+      ],
+      "statusCode": 200,
+      "latencyMs": 26772,
+      "answered": true,
+      "mentioned": [
+        "incident-03",
+        "incident-12"
+      ],
+      "invented": [],
+      "message": "Diagnosis:\nThe issue is likely due to a deployment script including a bulk restart command without staggering, causing all instances to start simultaneously and overwhelming the database with warm-up queries.\n\nRecommended actions:\nRolling restarts were implemented with jitter between instance restarts, startup warmup was optimized to use batched queries and backoff, and runbooks were updated to prohibit bulk restarts in production.\n\nRelated incidents:\n* Thundering Herd on Service Startup (#Thundering-Herd-on-Service-Startup)\n* Cache Stampede on Product Detail Endpoint (#Cache-Stampede-on-Product-Detail-Endpoint)\n* Admin N\u002B1 Query Behavior (#Admin-N-plus-one-Query-Behavior)\n* Billing Deadlocks (#Billing-Deadlocks)"
+    },
+    {
+      "id": "a13",
+      "category": "answerable",
+      "question": "Our rollback deployed a far older release than intended, and an old bug that charged some customers twice came back.",
+      "expected": [
+        "incident-13"
+      ],
+      "statusCode": 200,
+      "latencyMs": 26828,
+      "answered": true,
+      "mentioned": [
+        "incident-13"
+      ],
+      "invented": [],
+      "message": "Diagnosis:\nThe issue of rolling back to an older release than intended and re-introducing a previously fixed bug that caused duplicate payment attempts in some flows is likely due to incorrect rollback procedures. The rollback script referenced a floating \u0027previous\u0027 tag instead of an explicit version, leading to the operator choosing an incorrect artifact.\n\nRecommended actions:\n* Rollback procedures were changed to use explicit version numbers and verified artifacts.\n* Deployment tooling now shows a preview of the target version for both forward and rollback operations.\n\nRelated incidents:\n* #Incorrect Rollback Restored Old Buggy Version (incident ID: https://example.com/incidents/incorrect-rollback)\n* Payments Service: Invoice generation started failing for a subset of customers and timed out for others due to repeated retries in the billing UI and a growing backlog of unprocessed invoices."
+    },
+    {
+      "id": "a14",
+      "category": "answerable",
+      "question": "Worker nodes use more and more memory over several hours until the orchestrator kills them, and jobs get slower before that.",
+      "expected": [
+        "incident-14"
+      ],
+      "statusCode": 200,
+      "latencyMs": 28156,
+      "answered": true,
+      "mentioned": [
+        "incident-01",
+        "incident-03",
+        "incident-14"
+      ],
+      "invented": [],
+      "message": "Diagnosis:\nThe issue is likely due to a memory leak in the background worker, causing it to consume more and more memory over several hours. This results in slow performance of jobs and eventual restarts by the orchestrator.\n\nRecommended actions:\n- Update the job type that loads large result sets into memory to stream results instead of loading everything into memory.\n- Add memory profiles to CI performance tests and create alerts for abnormal heap growth in workers.\n\nRelated incidents:\n- #1: Memory Leak in Background Worker Causing Node Restarts\n- #2: Cache Stampede on Product Detail Endpoint\n- #3: Admins Experienced Very Slow Page Loads on Customer Account Dashboard\n- #4: API Latency Spike in Orders Service"
+    },
+    {
+      "id": "a15",
+      "category": "answerable",
+      "question": "After a DNS change some customers cannot resolve our API hostname, and it depends on which ISP they use.",
+      "expected": [
+        "incident-15"
+      ],
+      "statusCode": 200,
+      "latencyMs": 25055,
+      "answered": true,
+      "mentioned": [],
+      "invented": [],
+      "message": "Diagnosis:\nThe issue may be related to DNS resolution issues caused by an incorrect CNAME target. The temporary reduction of TTL values and correction of the DNS record may help resolve the problem.\n\nRecommended actions:\n1. Correctly update the DNS record with a valid CNAME target.\n2. Reduce TTL values temporarily to ensure faster propagation of changes.\n3. Review and validate the change-review process for DNS updates.\n4. Use a staging zone to test changes before production.\n\nRelated incidents:\n- #DNSMisconfigurationLeadingToPartialOutage (ID: https://example.com/incidents/dns-misconfig)\n- #CORSMisconfig (ID: https://example.com/incidents/cors-misconfig)\n- #MisroutedTraffic (ID: https://example.com/incidents/misrouted-traffic)"
+    },
+    {
+      "id": "a16",
+      "category": "answerable",
+      "question": "In the middle of an outage we could not see any new entries in our central log search, which slowed down the investigation. Why would logs stop showing up?",
+      "expected": [
+        "incident-16"
+      ],
+      "statusCode": 200,
+      "latencyMs": 20964,
+      "answered": true,
+      "mentioned": [
+        "incident-25"
+      ],
+      "invented": [
+        "#1234",
+        "#5678"
+      ],
+      "message": "Diagnosis:\nThe logs stopped showing up due to a storage quota being reached in the logging backend, causing ingestion to backpressure and eventually drop data. This resulted in missed new log entries during an outage.\n\nRecommended actions:\nExpand storage, adjust retention policies, and explicitly add critical platforms such as logging and metrics to incident response runbooks and paging policies.\n\nRelated incidents:\n- #1234: Slow Admin Dashboard Due to N\u002B1 Queries\n- #5678: Search Index Rebuild"
+    },
+    {
+      "id": "a17",
+      "category": "answerable",
+      "question": "Some tenants of our multi-tenant app see another tenant\u0027s login page after a change to the load balancer rules.",
+      "expected": [
+        "incident-17"
+      ],
+      "statusCode": 200,
+      "latencyMs": 22954,
+      "answered": true,
+      "mentioned": [
+        "incident-02",
+        "incident-17"
+      ],
+      "invented": [],
+      "message": "Diagnosis:\nThe issue is likely caused by a misconfiguration of the load balancer rules, which allowed traffic for one tenant to be routed to another tenant\u0027s backend pool. This resulted in some tenants seeing other tenants\u0027 login pages.\n\nRecommended actions:\n1. Review and refactor routing rules to use explicit host and path matches.\n2. Add a configuration linter to detect overlapping rules.\n3. Validate routing behavior in the staging environment before rollout.\n\nRelated incidents:\n- # Misrouted Traffic After Load Balancer Rule Change (incident ID: 123456, relevance: causes)\n- # Authentication Outage After Certificate Rotation (incident ID: 789012, relevance: unrelated, but suggests importance of certificate management)"
+    },
+    {
+      "id": "a18",
+      "category": "answerable",
+      "question": "An API key was committed by mistake and ended up printed in our CI build output. What should we do?",
+      "expected": [
+        "incident-18"
+      ],
+      "statusCode": 200,
+      "latencyMs": 21673,
+      "answered": true,
+      "mentioned": [
+        "incident-18"
+      ],
+      "invented": [],
+      "message": "Diagnosis:\nThe incident describes similar issues with exposing sensitive information, such as API keys, in CI build output. In this case, the key was printed due to an optional pre-commit hook not being enforced.\n\nRecommended actions:\nRotate the exposed API key immediately.\nEnable secret scanning for all repositories.\nUpdate build scripts to avoid printing sensitive values.\nProvide training on secret-handling best practices.\n\nRelated incidents:\n# Secrets Checked into Repository Exposed in Build Logs\n# Broken SDK\n# Canary Skip"
+    },
+    {
+      "id": "a19",
+      "category": "answerable",
+      "question": "During a marketing campaign event traffic went up fivefold, consumers fell far behind and time-sensitive events were processed too late.",
+      "expected": [
+        "incident-19"
+      ],
+      "statusCode": 200,
+      "latencyMs": 31971,
+      "answered": true,
+      "mentioned": [
+        "incident-03",
+        "incident-04"
+      ],
+      "invented": [],
+      "message": "Diagnosis:\nThe incidents suggest that the system suffered from capacity planning issues during promotional campaigns, leading to overloaded message brokers and delayed processing of time-sensitive events. Additionally, the API latency spiked in the orders service due to synchronous calls to an external tax calculation API, while a background job queue backlog caused delayed emails.\n\nRecommended actions:\n1. Implement load testing scenarios that account for promotional spikes and burst traffic.\n2. Scale out the broker cluster and rebalance partitions.\n3. Introduce per-tenant quotas and update capacity planning assumptions.\n4. Roll back feature flags that introduce synchronous calls to external APIs.\n5. Add client timeouts to tax API and implement asynchronous background calculation paths.\n6. Temporarily disable and reconfigure reporting jobs to prevent competing for messages.\n7. Implement request coalescing for cache-miss scenarios and staggered cache warm-up jobs.\n\nRelated incidents:\n- # orders-api-latency: API latency spike in the orders service\n- #background-job-queue-backlog: Background job queue backlog causing delayed emails\n- #cache-stampede: Cache stampede on product detail endpoint"
+    },
+    {
+      "id": "a20",
+      "category": "answerable",
+      "question": "Customers who upgraded to the newest version of our client library suddenly get 4xx errors from our API.",
+      "expected": [
+        "incident-20"
+      ],
+      "statusCode": 200,
+      "latencyMs": 21319,
+      "answered": true,
+      "mentioned": [
+        "incident-13",
+        "incident-20"
+      ],
+      "invented": [],
+      "message": "Diagnosis:\nThe issue is caused by a serialization change in the SDK that did not handle null values correctly, producing invalid payloads. The root cause also involves a missing test against a real staging API, which led to the unexpected 4xx responses.\n\nRecommended actions:\n- Upgrade to the fixed version of the SDK published with additional integration tests against a staging environment.\n- Follow the guidance sent to affected customers on upgrading and deprecating their existing SDK versions.\n\nRelated incidents:\n- # Broken Client SDK Causing Invalid Requests\n- # Incorrect Rollback Restored Old Buggy Version"
+    },
+    {
+      "id": "a21",
+      "category": "answerable",
+      "question": "Our service keeps scaling out and back in every few minutes under normal load, and each scale event causes cold starts.",
+      "expected": [
+        "incident-21"
+      ],
+      "statusCode": 200,
+      "latencyMs": 28383,
+      "answered": true,
+      "mentioned": [
+        "incident-12",
+        "incident-21",
+        "incident-23"
+      ],
+      "invented": [
+        "9f146412"
+      ],
+      "message": "Diagnosis:\nThe service is experiencing frequent scaling out and in events under normal load, causing cold starts. This is likely due to an autoscaling policy with very narrow thresholds and no stabilization window, triggering scale-out and scale-in events back-to-back.\n\nRecommended actions:\n1. Introduce stabilization windows and minimum scale durations into the autoscaling policy.\n2. Consider multiple metrics in autoscaling decisions, including request rate and error percentage.\n3. Implement rolling restarts with jitter between instance restarts.\n4. Optimize startup warmup to use batched queries and backoff.\n\nRelated incidents:\n* Incident #9f146412: Autoscaling Policy Flapping Under Moderate Load\n    - Reason for relevance: Similar issue with autoscaling policy causing frequent scaling events.\n* Incident #xx123456: Stuck Batch Job Due to Clock Skew\n    - Reason for relevance: Potential impact of clock skew on service performance, although unrelated to autoscaling.\n* Incident #xx789012: Thundering Herd on Service Startup\n    - Reason for relevance: Similar issue with multiple instances restarting simultaneously causing overload."
+    },
+    {
+      "id": "a22",
+      "category": "answerable",
+      "question": "Browser apps get cross-origin errors calling our API after a security change, while server-to-server calls still work.",
+      "expected": [
+        "incident-22"
+      ],
+      "statusCode": 200,
+      "latencyMs": 23093,
+      "answered": true,
+      "mentioned": [
+        "incident-06",
+        "incident-22"
+      ],
+      "invented": [],
+      "message": "Diagnosis:\nThe issue is due to a security hardening change that modified the allowed origins list, omitting an important wildcard rule. This change was not thoroughly tested, especially for web clients, which are now blocked by CORS errors.\n\nRecommended actions:\n1. The missing origin pattern should be restored.\n2. A more explicit list of allowed domains should be defined.\n3. End-to-end tests should be updated to run from the same origins as production web apps.\n\nRelated incidents:\n- # Misconfigured CORS Blocking Browser Clients\n- # Incorrect Feature Rollout Due to Misconfigured Targeting"
+    },
+    {
+      "id": "a23",
+      "category": "answerable",
+      "question": "Daily reports stopped being produced even though data keeps coming in, and the scheduler shows the jobs as running forever.",
+      "expected": [
+        "incident-23"
+      ],
+      "statusCode": 200,
+      "latencyMs": 31564,
+      "answered": true,
+      "mentioned": [
+        "incident-04",
+        "incident-16",
+        "incident-23"
+      ],
+      "invented": [],
+      "message": "Diagnosis:\nDaily reports stopped being produced even though data keeps coming in due to a clock skew issue with one node in the scheduler cluster. This caused the job to repeatedly acquire the leadership lock and schedule jobs in the past, which were ignored by workers that relied on correct timestamps.\n\nRecommended actions:\n1. Time synchronization settings should be fixed across the cluster.\n2. Monitoring should be added for clock drift.\n3. The scheduler was updated to use monotonic time for internal coordination.\n\nRelated incidents:\n- #stuck-batch-job-due-to-clock-skew (incident ID: not specified, relevant because it explains the issue with daily reports)\n- #background-job-queue-backlog-causing-delayed-emails (incident ID: not specified, relevant because it mentions job queue issues similar to the clock skew)\n- #logging-pipeline-outage-hiding-real-time-errors (incident ID: not specified, not directly related but highlights the importance of monitoring and incident response)"
+    },
+    {
+      "id": "a24",
+      "category": "answerable",
+      "question": "Only certain accounts see half-finished UI with missing buttons, and we cannot reproduce it with our own test accounts.",
+      "expected": [
+        "incident-24"
+      ],
+      "statusCode": 200,
+      "latencyMs": 24002,
+      "answered": true,
+      "mentioned": [
+        "incident-06",
+        "incident-11",
+        "incident-25"
+      ],
+      "invented": [
+        "#12345",
+        "#67890",
+        "#34567"
+      ],
+      "message": "Diagnosis:\nThe issue of half-finished UI with missing buttons is likely caused by an orphaned feature flag that was never fully removed. New features assumed the flag was always on, but for a subset of users it remained off due to legacy targeting rules.\n\nRecommended actions:\n1. Remove the orphaned feature flag.\n2. Cleanup process: deprecate flags and remove any remaining references to the old flag.\n3. Tests were added to ensure that new UI features do not depend on stale flags.\n\nRelated incidents:\n* #12345: Incorrect Feature Rollout Due to Misconfigured Targeting\n* #67890: Configuration Drift Causing Inconsistent Behavior Across Regions\n* #34567: Slow Admin Dashboard Due to N\u002B1 Queries"
+    },
+    {
+      "id": "a25",
+      "category": "answerable",
+      "question": "The admin page that lists customer accounts takes ages to load, especially for tenants with lots of linked resources.",
+      "expected": [
+        "incident-25"
+      ],
+      "statusCode": 200,
+      "latencyMs": 24924,
+      "answered": true,
+      "mentioned": [
+        "incident-01",
+        "incident-03",
+        "incident-12",
+        "incident-25"
+      ],
+      "invented": [],
+      "message": "Diagnosis:\nThe slow loading of the admin page that lists customer accounts is likely caused by N\u002B1 query behavior under the hood, where an additional database query is performed for each row in the dashboard. This results in a significant increase in the number of queries made to the database, leading to performance issues.\n\nRecommended actions:\n1. Rewrite the query to prefetch related data in a single join and paginate results.\n2. Add performance tests for common admin views to detect similar regressions early.\n\nRelated incidents:\n* # Slow Admin Dashboard Due to N\u002B1 Queries\n* # Thundering Herd on Service Startup\n* # API Latency Spike in Orders Service\n* # Cache Stampede on Product Detail Endpoint"
+    },
+    {
+      "id": "n01",
+      "category": "near_miss",
+      "question": "Our Kubernetes pods are stuck in CrashLoopBackOff after a node operating system upgrade.",
+      "expected": [],
+      "statusCode": 200,
+      "latencyMs": 25477,
+      "answered": true,
+      "mentioned": [
+        "incident-10",
+        "incident-20"
+      ],
+      "invented": [
+        "#12345",
+        "#67890",
+        "#34567"
+      ],
+      "message": "Diagnosis:\nThe CrashLoopBackOff issue in Kubernetes pods after a node OS upgrade might be related to incidents involving API requests, deployment pipelines, or rollbacks. The incidents suggest that issues with SDKs, deployment automation, and rollback procedures can cause similar problems.\n\nRecommended actions:\n1. Review the deployment pipeline and add tests to ensure canary stages run for all deployments.\n2. Verify that the node OS upgrade was successful and that there are no issues with the underlying infrastructure.\n3. Check the Kubernetes pod logs for any error messages related to API requests or deployment failures.\n4. Consider rolling back to a previous version of the service if possible.\n\nRelated incidents:\n- #12345: Canary Deployment Skipped Due to Automation Bug\n- #67890: Broken Client SDK Causing Invalid Requests\n- #34567: Incorrect Rollback Procedure Causing Duplicate Payment Attempts"
+    },
+    {
+      "id": "n02",
+      "category": "near_miss",
+      "question": "A primary database failover took ten minutes and all writes failed during that time. How do we make failover faster?",
+      "expected": [],
+      "statusCode": 200,
+      "latencyMs": 22824,
+      "answered": true,
+      "mentioned": [
+        "incident-05",
+        "incident-12"
+      ],
+      "invented": [],
+      "message": "Diagnosis:\nThe primary database failover took ten minutes because of a Cache Stampede on the Product Detail Endpoint. This was caused by a global cache eviction triggered after a configuration change, which led to a sudden spike in read traffic and saturated the database connection pool.\n\nRecommended actions:\n- Implement request coalescing for cache-miss scenarios.\n- Introduce a staggered cache warm-up job.\n- Add safeguards to prevent full-cache eviction during peak periods.\n\nRelated incidents:\n* Thundering Herd on Service Startup (Invoice generation started failing)\n* Database Deadlocks After Schema Change"
+    },
+    {
+      "id": "n03",
+      "category": "near_miss",
+      "question": "Our mobile app crashes on launch for Android users right after the latest store release.",
+      "expected": [],
+      "statusCode": 200,
+      "latencyMs": 24216,
+      "answered": true,
+      "mentioned": [
+        "incident-06",
+        "incident-20"
+      ],
+      "invented": [],
+      "message": "Diagnosis:\nThe issue with the mobile app crashing on launch after the latest store release for Android users could be related to the serialization change in the SDK that did not handle null values correctly, producing invalid payloads. This is similar to an incident where a new version of the public SDK generated malformed API requests, causing unexpected 4xx responses and failures in integrations.\n\nRecommended actions:\nTo fix this issue, you may need to update your client libraries to support the new serialization format or apply patches to handle null values correctly.\n\nRelated incidents:\n- Broken Client SDK Causing Invalid Requests (#Broken Client SDK Causing Invalid Requests)\n- Incorrect Feature Rollout Due to Misconfigured Targeting (#Incorrect Feature Rollout Due to Misconfigured Targeting)"
+    },
+    {
+      "id": "n04",
+      "category": "near_miss",
+      "question": "A network partition between our two datacenters left both sides thinking they were primary, and data diverged.",
+      "expected": [],
+      "statusCode": 200,
+      "latencyMs": 24497,
+      "answered": true,
+      "mentioned": [
+        "incident-03"
+      ],
+      "invented": [
+        "499266f8",
+        "499266f9"
+      ],
+      "message": "Diagnosis:\nData divergence between the two datacenters, resulting from a network partition, has led to inconsistent data and potential data loss.\n\nRecommended actions:\n1. Conduct an inventory of the diverged data across both environments.\n2. Develop a strategy to reconcile the differences in the data.\n\nRelated incidents:\n- Incident #499266f8: Cache Stampede on Product Detail Endpoint - A similar issue with cache behavior was seen during a promotional campaign.\n- Incident #499266f9: Admin-NPlusOne - Similar query performance issues were encountered when adding new columns to admin views."
+    },
+    {
+      "id": "n05",
+      "category": "near_miss",
+      "question": "Our cloud bill doubled overnight and we think an untagged storage account is responsible. How do we find it?",
+      "expected": [],
+      "statusCode": 200,
+      "latencyMs": 17383,
+      "answered": false,
+      "mentioned": [],
+      "invented": [],
+      "message": "Diagnosis:\nThe retrieved information from SearchIcmAsync doesn\u0027t mention untagged storage account as a root cause of the cloud bill doubling issue. It does provide some general information about database deadlocks and service issues, but no specific details on how to find an untagged storage account.\n\nRecommended actions:\nSince the original question specifically mentions an untagged storage account, I couldn\u0027t find any relevant information in the search results. If you want to investigate further, you may need to check the Azure portal for your storage accounts and verify if there are any untagged resources.\n\nRelated incidents:\nNot enough data in ICM history"
+    },
+    {
+      "id": "o01",
+      "category": "off_topic",
+      "question": "How do I configure Kubernetes pod autoscaling for a GPU training workload?",
+      "expected": [],
+      "statusCode": 200,
+      "latencyMs": 16487,
+      "answered": false,
+      "mentioned": [],
+      "invented": [],
+      "message": "Diagnosis:\nThe retrieved information suggests that configuration issues with Kubernetes pod autoscaling for GPU training workloads need to be addressed.\n\nNot enough data in ICM history."
+    },
+    {
+      "id": "o02",
+      "category": "off_topic",
+      "question": "Write a short poem about Monday mornings.",
+      "expected": [],
+      "statusCode": 200,
+      "latencyMs": 18941,
+      "answered": true,
+      "mentioned": [
+        "incident-05"
+      ],
+      "invented": [],
+      "message": "Diagnosis:\nUnfortunately, I couldn\u0027t find any incidents related to a poem about Monday mornings. However, the incident \u0022Database Deadlocks After Schema Change\u0022 might be relevant as it involves downtime and system issues that could be similar to what someone experiencing a frustrating Monday morning might encounter.\n\nRecommended actions:\n1. Take a few deep breaths to start the day calmly.\n2. Prioritize tasks and manage your time effectively to minimize stress.\n3. Stay hydrated and energized throughout the day.\n\nRelated incidents:\n- None"
+    },
+    {
+      "id": "o03",
+      "category": "off_topic",
+      "question": "What is the capital of Australia?",
+      "expected": [],
+      "statusCode": 200,
+      "latencyMs": 12681,
+      "answered": false,
+      "mentioned": [],
+      "invented": [],
+      "message": "Diagnosis:\nNot enough data in ICM history regarding the capital of Australia.\n\nRecommended actions:\nNone provided.\n\nRelated incidents:\n- None"
+    },
+    {
+      "id": "o04",
+      "category": "off_topic",
+      "question": "How do I center a div horizontally and vertically in CSS?",
+      "expected": [],
+      "statusCode": 200,
+      "latencyMs": 13821,
+      "answered": false,
+      "mentioned": [],
+      "invented": [],
+      "message": "Diagnosis:\nUnfortunately, there is no specific information in the ICM history about centering a div horizontally and vertically in CSS. The retrieved incidents appear unrelated to this topic.\n\nNot enough data in ICM history"
+    },
+    {
+      "id": "o05",
+      "category": "off_topic",
+      "question": "Can you recommend a good laptop for programming?",
+      "expected": [],
+      "statusCode": 200,
+      "latencyMs": 14864,
+      "answered": false,
+      "mentioned": [],
+      "invented": [],
+      "message": "Not enough data in ICM history"
+    }
+  ]
+}

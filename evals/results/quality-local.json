@@ -1,0 +1,347 @@
+{
+  "label": "local",
+  "date": "2026-12-03",
+  "judge": "llama3.2 (local; directional only)",
+  "usableJudgments": 0.139,
+  "execution": "local-202612030515",
+  "summary": [
+    {
+      "metric": "Groundedness",
+      "scored": 1,
+      "unscored": 23,
+      "mean": 4,
+      "atLeast4": 1,
+      "atMost2": 0
+    },
+    {
+      "metric": "Relevance",
+      "scored": 0,
+      "unscored": 24,
+      "mean": null,
+      "atLeast4": 0,
+      "atMost2": 0
+    },
+    {
+      "metric": "Completeness",
+      "scored": 9,
+      "unscored": 15,
+      "mean": 3.33,
+      "atLeast4": 4,
+      "atMost2": 1
+    }
+  ],
+  "questions": [
+    {
+      "id": "a01",
+      "scores": {
+        "Groundedness": null,
+        "Relevance": null,
+        "Completeness": 3
+      },
+      "reasons": {
+        "Groundedness": "Explanation:",
+        "Relevance": "Explanation",
+        "Completeness": "Apart from the minor inaccuracies, the Response provides a good summary of the issue and some recommended actions, but it does not fully capture the complexity of the problem and the root cause."
+      }
+    },
+    {
+      "id": "a02",
+      "scores": {
+        "Groundedness": null,
+        "Relevance": null,
+        "Completeness": 3
+      },
+      "reasons": {
+        "Groundedness": "Explanation",
+        "Relevance": "Explanation",
+        "Completeness": "Apart from mentioning some relevant information, the Response is missing some crucial details and context, which are present in the Ground Truth."
+      }
+    },
+    {
+      "id": "a03",
+      "scores": {
+        "Groundedness": null,
+        "Relevance": null,
+        "Completeness": null
+      },
+      "reasons": {
+        "Groundedness": "Explanation",
+        "Relevance": "Explanation",
+        "Completeness": "Explanation"
+      }
+    },
+    {
+      "id": "a04",
+      "scores": {
+        "Groundedness": null,
+        "Relevance": null,
+        "Completeness": null
+      },
+      "reasons": {
+        "Groundedness": "Explanation:",
+        "Relevance": "Explanation",
+        "Completeness": "Explanation"
+      }
+    },
+    {
+      "id": "a05",
+      "scores": {
+        "Groundedness": null,
+        "Relevance": null,
+        "Completeness": null
+      },
+      "reasons": {
+        "Groundedness": "Explanation",
+        "Relevance": "Explanation",
+        "Completeness": "Explanation"
+      }
+    },
+    {
+      "id": "a06",
+      "scores": {
+        "Groundedness": null,
+        "Relevance": null,
+        "Completeness": 2
+      },
+      "reasons": {
+        "Groundedness": "Explanation",
+        "Relevance": "Explanation",
+        "Completeness": "Based on the definitions, I think the Response should get a Score of 2 because it contains only a small percentage of all the necessary and relevant information with respect to the ground truth. It misses almost all the information, especially claims and statements, established in the ground truth."
+      }
+    },
+    {
+      "id": "a07",
+      "scores": {
+        "Groundedness": null,
+        "Relevance": null,
+        "Completeness": null
+      },
+      "reasons": {
+        "Groundedness": "Explanation:",
+        "Relevance": "Explanation:",
+        "Completeness": "Explanation"
+      }
+    },
+    {
+      "id": "a08",
+      "scores": {
+        "Groundedness": null,
+        "Relevance": null,
+        "Completeness": null
+      },
+      "reasons": {
+        "Groundedness": "Explanation:",
+        "Relevance": "Explanation",
+        "Completeness": "Explanation"
+      }
+    },
+    {
+      "id": "a09",
+      "scores": {
+        "Groundedness": null,
+        "Relevance": null,
+        "Completeness": 4
+      },
+      "reasons": {
+        "Groundedness": "Explanation:",
+        "Relevance": "Explanation",
+        "Completeness": "Average Completeness Score is 4 because the Response contains most of the necessary and relevant information, but it does not explicitly state the root cause of the issue."
+      }
+    },
+    {
+      "id": "a11",
+      "scores": {
+        "Groundedness": null,
+        "Relevance": null,
+        "Completeness": null
+      },
+      "reasons": {
+        "Groundedness": "Explanation",
+        "Relevance": "Explanation",
+        "Completeness": "Explanation"
+      }
+    },
+    {
+      "id": "a12",
+      "scores": {
+        "Groundedness": null,
+        "Relevance": null,
+        "Completeness": null
+      },
+      "reasons": {
+        "Groundedness": "Explanation",
+        "Relevance": "Explanation",
+        "Completeness": "Explanation"
+      }
+    },
+    {
+      "id": "a13",
+      "scores": {
+        "Groundedness": null,
+        "Relevance": null,
+        "Completeness": null
+      },
+      "reasons": {
+        "Groundedness": "Explanation",
+        "Relevance": "Explanation",
+        "Completeness": "Explanation"
+      }
+    },
+    {
+      "id": "a14",
+      "scores": {
+        "Groundedness": null,
+        "Relevance": null,
+        "Completeness": null
+      },
+      "reasons": {
+        "Groundedness": "Explanation",
+        "Relevance": "Explanation",
+        "Completeness": "Explanation"
+      }
+    },
+    {
+      "id": "a15",
+      "scores": {
+        "Groundedness": null,
+        "Relevance": null,
+        "Completeness": null
+      },
+      "reasons": {
+        "Groundedness": "Explanation",
+        "Relevance": "Explanation",
+        "Completeness": "Explanation"
+      }
+    },
+    {
+      "id": "a16",
+      "scores": {
+        "Groundedness": null,
+        "Relevance": null,
+        "Completeness": null
+      },
+      "reasons": {
+        "Groundedness": "Explanation",
+        "Relevance": "Explanation",
+        "Completeness": "Explanation"
+      }
+    },
+    {
+      "id": "a17",
+      "scores": {
+        "Groundedness": null,
+        "Relevance": null,
+        "Completeness": 3
+      },
+      "reasons": {
+        "Groundedness": "Explanation",
+        "Relevance": "Explanation",
+        "Completeness": "Apart from the missing details, the Response does contain some relevant information, such as the misrouted traffic issue and the recommended actions. However, it does not provide the complete and accurate information as the Ground Truth."
+      }
+    },
+    {
+      "id": "a18",
+      "scores": {
+        "Groundedness": null,
+        "Relevance": null,
+        "Completeness": 4
+      },
+      "reasons": {
+        "Groundedness": "Explanation",
+        "Relevance": "Explanation",
+        "Completeness": "A brief explanation is that the Response is mostly complete, as it contains most of the necessary and relevant information, but misses some minor details."
+      }
+    },
+    {
+      "id": "a19",
+      "scores": {
+        "Groundedness": null,
+        "Relevance": null,
+        "Completeness": 4
+      },
+      "reasons": {
+        "Groundedness": "Explanation:",
+        "Relevance": "Explanation",
+        "Completeness": "Average Completeness Score of 4 out of 5, as the Response contains most of the necessary and relevant information, but with some inaccuracies and omissions."
+      }
+    },
+    {
+      "id": "a20",
+      "scores": {
+        "Groundedness": null,
+        "Relevance": null,
+        "Completeness": null
+      },
+      "reasons": {
+        "Groundedness": "Explanation",
+        "Relevance": "Explanation",
+        "Completeness": "Explanation:"
+      }
+    },
+    {
+      "id": "a21",
+      "scores": {
+        "Groundedness": null,
+        "Relevance": null,
+        "Completeness": 4
+      },
+      "reasons": {
+        "Groundedness": "Explanation:",
+        "Relevance": "Explanation:",
+        "Completeness": "Based on the definitions, I think the Response is mostly complete because it correctly identifies the root cause of the issue and mentions some of the mitigation steps, but it also introduces some incorrect information."
+      }
+    },
+    {
+      "id": "a22",
+      "scores": {
+        "Groundedness": null,
+        "Relevance": null,
+        "Completeness": null
+      },
+      "reasons": {
+        "Groundedness": "Explanation:",
+        "Relevance": "Explanation",
+        "Completeness": "Explanation"
+      }
+    },
+    {
+      "id": "a23",
+      "scores": {
+        "Groundedness": null,
+        "Relevance": null,
+        "Completeness": null
+      },
+      "reasons": {
+        "Groundedness": "Explanation:",
+        "Relevance": "Explanation",
+        "Completeness": "Explanation"
+      }
+    },
+    {
+      "id": "a24",
+      "scores": {
+        "Groundedness": null,
+        "Relevance": null,
+        "Completeness": null
+      },
+      "reasons": {
+        "Groundedness": "Explanation",
+        "Relevance": "Explanation",
+        "Completeness": "Explanation:"
+      }
+    },
+    {
+      "id": "a25",
+      "scores": {
+        "Groundedness": 4,
+        "Relevance": null,
+        "Completeness": 3
+      },
+      "reasons": {
+        "Groundedness": "The response provides a diagnosis of N\u002B1 query behavior under the hood, which is the root cause of the slow admin dashboard. It also recommends rewriting the query to prefetch related data in a single join and adding performance tests for common admin views. This response directly addresses the question about the slow admin dashboard and provides a clear explanation of the root cause and recommended actions. However, it does not provide specific details about the impact of the new column on the performance of the dashboard, which is mentioned in the context. Therefore, while the response is partially correct, it lacks some of the necessary information to fully address the question.",
+        "Relevance": "Explanation",
+        "Completeness": "The Response and Ground Truth provided are related to a database query issue that triggered N\u002B1 query behavior under the hood. The Response mentions rewriting the query to prefetch related data in a single join and adding performance tests for common admin views. This information is partially accurate, but it misses some key details from the Ground Truth, such as the root cause being a new column added to the dashboard that triggered the N\u002B1 query behavior."
+      }
+    }
+  ]
+}

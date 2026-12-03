@@ -169,6 +169,35 @@ IcmChatBuddy/
 
 ---
 
+## Evaluation
+
+Measured on a golden set of 35 questions (`evals/golden.json`): 25 answerable (one per incident, paraphrased
+symptoms) and 10 that must be refused (near-miss SRE problems no incident covers, and off-topic questions).
+Local models (llama3.2, all-minilm) on CPU. Before = git tag `pre-m1-baseline`; after = current.
+
+| Metric | Before | After |
+|---|---|---|
+| Answered and cited the expected incident | 17/25 | 24/25 |
+| Answerable but refused | 0/25 | 1/25 |
+| Near-miss/off-topic correctly refused | 5/10 | 10/10 |
+| Responses containing invented incident IDs | 6/35 | 0/35 |
+| Citation precision (answerable) | 38 % (18/47) | 96 % (24/25) |
+| Errors | 0 | 0 |
+| Latency p50 / p95, all requests | 24.2 s / 31.6 s | 6.5 s / 12.5 s |
+| Latency p50 / p95, answered | 24.9 s / 31.6 s | 7.4 s / 12.5 s |
+
+- **Retrieval:** the expected incident ranks first for 25/25 questions (Hit@1, MRR 1.0). The set is too easy to tell
+  retrievers apart; its value is the score gap that calibrates the refusal threshold (0.425, `evals/results/retrieval-local.md`).
+- **One prompt rule, measured:** without "Always cite every provided incident you used", llama3.2 left citations empty
+  after correct diagnoses and 9/25 answerable questions were refused (`evals/results/answers-local-no-cite-rule.md`).
+- **Limits:** one run per version on 35 questions; the baseline is scored leniently from free text. LLM-judged
+  answer quality is not reported: the local 3B judge produced usable scores for only 14% of judgments
+  (`evals/results/quality-local.md`); it needs a stronger judge.
+
+How to run the evaluations: [`evals/README.md`](evals/README.md).
+
+---
+
 ## Configuration
 
 The `useAzure` flag (set automatically by the AppHost based on environment) determines which backend is used:

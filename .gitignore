@@ -15,3 +15,7 @@ riderModule.iml
 *.db-wal
 tracking.txt
 TestResults/
+
+# Evaluation judge cache and raw results (summaries in evals/results/*.md|json are committed)
+evals/results/aieval-store/
+evals/results/*.html

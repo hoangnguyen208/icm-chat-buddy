@@ -11,6 +11,8 @@
 
     <ItemGroup>
         <PackageReference Include="Aspire.Hosting.Testing" Version="13.6.5" />
+        <PackageReference Include="Microsoft.Extensions.AI.Evaluation.Quality" Version="10.10.0" />
+        <PackageReference Include="Microsoft.Extensions.AI.Evaluation.Reporting" Version="10.10.0" />
     </ItemGroup>
 
     <ItemGroup>

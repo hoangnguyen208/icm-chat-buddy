@@ -23,6 +23,7 @@ is indexed, and writes `results/<mode>-<label>.json` (full data) and `.md` (summ
 ```
 dotnet run --project evals/IcmChatBuddy.Evals -- retrieval local   # retrieval only, no LLM: about 2 minutes
 dotnet run --project evals/IcmChatBuddy.Evals -- answers local     # full answers over HTTP: about 10 minutes on CPU
+dotnet run --project evals/IcmChatBuddy.Evals -- quality local     # LLM-judged quality of results/answers-local.json
 ```
 
 ### Retrieval
@@ -51,3 +52,37 @@ and the Redis response cache is flushed before measuring (a cache hit would repo
 | Correct refusals | Near-miss/off-topic questions answered with "Not enough data in ICM history" |
 | Errors | Non-200 responses; 502 = the model returned an invalid answer twice |
 | Latency p50/p95 | Nearest-rank, all requests and answered-only (refusals skip the LLM and would hide its cost) |
+
+### Quality
+
+Scores the answers saved by the answer eval (not regenerated) with `Microsoft.Extensions.AI.Evaluation.Quality`,
+1 to 5 per metric. Refusals are not scored.
+
+| Metric | Judged against |
+|---|---|
+| Groundedness | Full text of the incidents the answer cites: is every claim supported? |
+| Relevance | The question: does the answer address it? |
+| Completeness | The expected incident's root cause and mitigation: is anything important missing? |
+
+The judge is the local llama3.2 (3B), so scores are directional: a small judge is noisy and can fail to produce a
+parseable score (reported as "unscored"). Use a stronger judge (e.g. the Azure chat deployment) before trusting
+small differences. Judge responses are cached in `results/aieval-store/` (not committed); render the HTML report with
+`dotnet tool install --global Microsoft.Extensions.AI.Evaluation.Console --version 10.10.0` and
+`dotnet aieval report -p evals/results/aieval-store -o evals/results/quality-report.html`.
+
+### Before / after (baseline)
+
+Compares the current answers (`results/answers-local.json`) with the pre-M1 version at git tag `pre-m1-baseline`,
+which answers in free text. Run the baseline from its own worktree, then point the tool at it:
+
+```
+git worktree add --detach ../icm-baseline pre-m1-baseline
+dotnet run --project ../icm-baseline/IcmChatBuddy.AppHost          # serves the API at https://localhost:7217
+dotnet run --project evals/IcmChatBuddy.Evals -- baseline https://localhost:7217
+dotnet run --project evals/IcmChatBuddy.Evals -- baseline rescore   # re-score saved responses after changing rules
+git worktree remove ../icm-baseline
+```
+
+Free text is scored leniently (`TextCitations`): an incident counts as cited if its ID, title or title slug appears
+anywhere. Refusal = the baseline prompt's own sentence "Not enough data in ICM history". Invented IDs = ID-shaped
+references to incidents that do not exist (`#1234`, `INC-42`, `incident 7890`, hex IDs).
