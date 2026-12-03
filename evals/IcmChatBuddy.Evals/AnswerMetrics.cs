@@ -11,11 +11,15 @@ public sealed record AnswerResult(
     string Diagnosis,
     IReadOnlyList<string> RecommendedActions,
     IReadOnlyList<CitedIncident> Citations,
-    string? Confidence)
+    string? Confidence,
+    IReadOnlyList<string>? Searches = null)
 {
     public bool Ok => StatusCode == 200;
 
     public bool CitesExpected => Citations.Any(c => Question.Expected.Contains(c.IncidentId, StringComparer.OrdinalIgnoreCase));
+
+    /// <summary>Every expected incident is cited (the bar for a report with several problems).</summary>
+    public bool CitesAllExpected => Question.Expected.All(e => Citations.Any(c => string.Equals(c.IncidentId, e, StringComparison.OrdinalIgnoreCase)));
 
     /// <summary>Citations of incidents that are neither expected nor listed as also related.</summary>
     public IEnumerable<CitedIncident> WrongCitations => Citations.Where(c =>

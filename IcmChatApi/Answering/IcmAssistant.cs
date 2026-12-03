@@ -26,8 +26,15 @@ public sealed class IcmAssistant
     private readonly ChatMetrics _metrics;
     private readonly RetrievalOptions _options;
 
+    /// <summary>
+    /// Output cap. Measured (M4 eval, 43 generations): p50 146 tokens, largest normal answer 338; one runaway
+    /// generation ran to 4,226 tokens (~5 min on CPU) while holding the only model slot. 800 leaves 2x headroom;
+    /// a truncated runaway is invalid JSON, so it is retried once and then reported as a 502.
+    /// </summary>
+    internal const int MaxOutputTokens = 800;
+
     // Temperature 0: same question + same context => same answer. Needed for repeatable evals (M2) and caching.
-    private static readonly ChatOptions Options = new() { Temperature = 0 };
+    private static readonly ChatOptions Options = new() { Temperature = 0, MaxOutputTokens = MaxOutputTokens };
 
     public IcmAssistant(
         IChatClient chatClient, IIncidentRetriever retriever, ILogger<IcmAssistant> logger, ChatMetrics metrics,

@@ -71,4 +71,20 @@ public class GoldenSetTests
             Assert.DoesNotContain(info.Title, q.Question, StringComparison.OrdinalIgnoreCase);
         }
     }
+
+    [Fact]
+    public void Multi_problem_reports_each_expect_two_different_real_incidents()
+    {
+        var json = File.ReadAllText(Path.Combine(DataDir, "golden-multiproblem.json"));
+        var reports = JsonSerializer.Deserialize<GoldenSet>(json, new JsonSerializerOptions(JsonSerializerDefaults.Web))!.Questions;
+
+        Assert.NotEmpty(reports);
+        Assert.Equal(reports.Length, reports.Select(q => q.Id).Distinct().Count());
+        Assert.All(reports, q =>
+        {
+            Assert.Equal("answerable", q.Category);
+            Assert.Equal(2, q.Expected.Distinct().Count());
+            Assert.All(q.Expected, id => Assert.True(Catalog.TryGet(id, out _), $"{q.Id}: unknown {id}"));
+        });
+    }
 }

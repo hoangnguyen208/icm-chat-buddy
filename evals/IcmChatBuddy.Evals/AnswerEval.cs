@@ -62,7 +62,7 @@ public static class AnswerEval
         await Reports.WriteAsync($"answers-{label}", report, Markdown(label, summary, results), ct);
     }
 
-    private static async Task FlushCacheAsync(SystemUnderTest system, CancellationToken ct)
+    internal static async Task FlushCacheAsync(SystemUnderTest system, CancellationToken ct)
     {
         var connectionString = await system.App.GetConnectionStringAsync("cache", ct)
                                ?? throw new InvalidOperationException("No cache connection string");
@@ -77,10 +77,10 @@ public static class AnswerEval
         Console.WriteLine("Response cache flushed");
     }
 
-    private static async Task<AnswerResult> AskAsync(HttpClient http, GoldenQuestion q, CancellationToken ct)
+    internal static async Task<AnswerResult> AskAsync(HttpClient http, GoldenQuestion q, CancellationToken ct, string path = "/api/chat")
     {
         var stopwatch = Stopwatch.StartNew();
-        using var response = await http.PostAsJsonAsync("/api/chat", new { query = q.Question }, ct);
+        using var response = await http.PostAsJsonAsync(path, new { query = q.Question }, ct);
         var body = await response.Content.ReadAsStringAsync(ct);
         stopwatch.Stop();
 
@@ -102,7 +102,8 @@ public static class AnswerEval
                 c.GetProperty("incidentId").GetString() ?? "",
                 c.TryGetProperty("relevance", out var rel) && rel.ValueKind == JsonValueKind.Number ? rel.GetDouble() : null,
                 c.GetProperty("reason").GetString() ?? "")).ToList(),
-            json.GetProperty("confidence").GetString());
+            json.GetProperty("confidence").GetString(),
+            json.TryGetProperty("searches", out var searches) ? searches.EnumerateArray().Select(s => s.GetString() ?? "").ToList() : null);
     }
 
     private static string Markdown(string label, AnswerSummary s, IReadOnlyList<AnswerResult> results)

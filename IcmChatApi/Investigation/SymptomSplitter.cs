@@ -35,8 +35,11 @@ public sealed class SymptomSplitter
         Symptoms: ["Search results are stale"]
         """;
 
+    /// <summary>A list of at most 3 short phrases; the cap stops a runaway generation (see IcmAssistant.MaxOutputTokens).</summary>
+    internal const int MaxOutputTokens = 300;
+
     // Temperature 0: same report => same split (repeatable evals, cacheable).
-    private static readonly ChatClientAgentRunOptions RunOptions = new(new ChatOptions { Temperature = 0 });
+    private static readonly ChatClientAgentRunOptions RunOptions = new(new ChatOptions { Temperature = 0, MaxOutputTokens = MaxOutputTokens });
 
     private readonly ChatClientAgent _agent;
     private readonly ILogger<SymptomSplitter> _logger;

@@ -226,6 +226,32 @@ a change of topic, an off-topic and a near-miss follow-up), scoring the second t
 A small set: the clear result is that follow-ups need context; Merge is chosen because it also handled the change
 of topic. Details: `evals/results/multiturn-local.md`.
 
+### Several problems in one report: pipeline vs investigation workflow
+
+`POST /api/chat/investigate` runs an Agent Framework workflow: the model splits the report into problems (typed
+output), each problem gets its own search and validated answer, and code combines them. It was built after
+measuring that on a two-problem report the pipeline usually *retrieved* both incidents, but its single answer call
+cited only one. Measured with `dotnet run --project evals/IcmChatBuddy.Evals -- investigate`
+(`evals/results/investigate-local.md`; 3 rounds with an empty cache, because CPU inference varies even at temperature 0):
+
+| | Pipeline (`/api/chat`) | Workflow (`/api/chat/investigate`) |
+|---|---|---|
+| 6 two-problem reports x 3: cited **both** incidents | 9/18 | **18/18** |
+| ... wrong citations | 6 | 3 |
+| 35 standard questions: answered with the expected incident | **25/25** | 21/25 (3 errors, 1 refusal) |
+| Standard questions wrongly split into several problems | - | 21/35 |
+| Latency p50, two-problem reports | 12.4 s | 25.0 s |
+
+The workflow is clearly better when a report has several problems, and worse as a default: llama3.2 splits 60% of
+single-problem questions, which costs model calls and accuracy. So the pipeline stays the default and the workflow
+is an explicit choice ("my report has several problems"). Automatic routing needs a model that splits reliably;
+it will be re-measured with the Azure model. An autonomous tool-calling agent was tried first and dropped: in a spike,
+llama3.2 never split a two-problem question into separate searches (4 of 4 runs).
+
+This eval also found a runaway generation (4,226 output tokens, ~5 minutes on CPU, holding the only model slot).
+Every model call is now capped (answers 800 tokens: 2x the largest normal answer of 338), so a runaway ends as a
+502 within about a minute instead of blocking everyone.
+
 ### Considered and not built: service filter and hybrid search
 
 A filter by service was planned, but in this dataset every incident belongs to a different service (25 incidents,

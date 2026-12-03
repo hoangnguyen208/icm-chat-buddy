@@ -125,6 +125,18 @@ public class IncidentInvestigatorTests
     }
 
     [Fact]
+    public async Task Every_model_call_has_an_output_cap()
+    {
+        // Regression: a runaway generation (4,226 tokens, ~5 min) held the only model slot during the M4 eval.
+        var s = Create(new() { [Slow] = [Orders], [Emails] = [Email] }, Split(Slow, Emails), CitesBoth);
+
+        await s.Investigator.InvestigateAsync(Question, [], TestContext.Current.CancellationToken);
+
+        Assert.Equal(3, s.Chat.ReceivedOptions.Count);
+        Assert.All(s.Chat.ReceivedOptions, o => Assert.True(o?.MaxOutputTokens is > 0 and <= IcmAssistant.MaxOutputTokens));
+    }
+
+    [Fact]
     public void Split_is_cleaned_trimmed_deduplicated_and_capped()
     {
         Assert.Equal(["a b", "c d", "e f"], SymptomSplitter.Clean([" a b ", "A B", "", "x", "c d", "e f", "g h"]));

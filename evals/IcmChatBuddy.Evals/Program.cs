@@ -3,15 +3,16 @@
 //   dotnet run --project evals/IcmChatBuddy.Evals -- answers [label]     full answers over HTTP (~10 min on CPU)
 //   dotnet run --project evals/IcmChatBuddy.Evals -- quality [label]     LLM-judged quality of answers-<label>.json
 //   dotnet run --project evals/IcmChatBuddy.Evals -- multiturn              follow-up retrieval strategies compared (golden-multiturn.json)
+//   dotnet run --project evals/IcmChatBuddy.Evals -- investigate            pipeline vs investigation workflow (golden-multiproblem.json + golden.json)
 //   dotnet run --project evals/IcmChatBuddy.Evals -- baseline <url|rescore> [label]  running pre-M1 API (or its saved responses) vs answers-local.json
 // Starts the AppHost (Docker), waits until every incident is indexed, and writes evals/results/<mode>-<label>.{json,md}.
 
 using IcmChatApi.Incidents;
 using IcmChatBuddy.Evals;
 
-if (args.Length == 0 || args[0] is not ("retrieval" or "answers" or "quality" or "baseline" or "multiturn"))
+if (args.Length == 0 || args[0] is not ("retrieval" or "answers" or "quality" or "baseline" or "multiturn" or "investigate"))
 {
-    Console.Error.WriteLine("Usage: IcmChatBuddy.Evals <retrieval|answers|quality> [label] | baseline <url|rescore> [label] | multiturn");
+    Console.Error.WriteLine("Usage: IcmChatBuddy.Evals <retrieval|answers|quality> [label] | baseline <url|rescore> [label] | multiturn | investigate");
     return 1;
 }
 
@@ -40,7 +41,13 @@ if (mode == "multiturn")
     return 0;
 }
 
-await using var system = await SystemUnderTest.StartAsync(catalog.Count, waitForApi: mode == "answers", ct);
+await using var system = await SystemUnderTest.StartAsync(catalog.Count, waitForApi: mode is "answers" or "investigate", ct);
+
+if (mode == "investigate")
+{
+    await InvestigationEval.RunAsync(system, questions, ct);
+    return 0;
+}
 
 if (mode == "retrieval")
 {

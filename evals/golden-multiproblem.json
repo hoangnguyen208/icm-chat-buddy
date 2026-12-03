@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "note": "Reports with two unrelated problems at once; a complete answer cites both expected incidents. Paraphrased, not copied from the incidents.",
+  "questions": [
+    { "id": "p01", "category": "answerable", "expected": ["incident-01", "incident-04"], "question": "After yesterday's release, checkout in the orders service takes many seconds per request, and separately some users get their notification emails hours late." },
+    { "id": "p02", "category": "answerable", "expected": ["incident-02", "incident-22"], "question": "Since this morning's security changes nobody can log in because newly issued tokens are rejected, and our single-page app also shows cross-origin errors in the browser console when calling the API." },
+    { "id": "p03", "category": "answerable", "expected": ["incident-05", "incident-25"], "question": "After a schema change, invoice generation fails or times out for some customers, and the admin page that lists customer accounts has become extremely slow to load." },
+    { "id": "p04", "category": "answerable", "expected": ["incident-07", "incident-15"], "question": "Customers in one region cannot upload or download files and get 500 errors, and at the same time some customers cannot resolve our public API hostname depending on their internet provider." },
+    { "id": "p05", "category": "answerable", "expected": ["incident-14", "incident-23"], "question": "Analytics workers get slower through the day until some nodes are restarted, and the daily reports stopped appearing although input data keeps arriving." },
+    { "id": "p06", "category": "answerable", "expected": ["incident-09", "incident-18"], "question": "During our load test the gateway throttled internal services with 429 responses, and we also found an API key printed in plain text in the CI build logs." }
+  ]
+}

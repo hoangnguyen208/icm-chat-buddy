@@ -1,0 +1,722 @@
+{
+  "date": "2026-12-03",
+  "rounds": 3,
+  "multiProblem": {
+    "pipeline": {
+      "answers": 18,
+      "citedBoth": 9,
+      "citedAtLeastOne": 16,
+      "refused": 0,
+      "errors": 0,
+      "wrongCitations": 6,
+      "splitIntoTwoOrMore": 0,
+      "latencyP50Ms": 12364.2326,
+      "latencyP95Ms": 25913.4375
+    },
+    "workflow": {
+      "answers": 18,
+      "citedBoth": 18,
+      "citedAtLeastOne": 18,
+      "refused": 0,
+      "errors": 0,
+      "wrongCitations": 3,
+      "splitIntoTwoOrMore": 18,
+      "latencyP50Ms": 25045.362,
+      "latencyP95Ms": 30204.7336
+    }
+  },
+  "multiProblemResponses": {
+    "pipeline": [
+      {
+        "round": 1,
+        "id": "p01",
+        "statusCode": 200,
+        "latencyMs": 15279,
+        "answered": true,
+        "cited": [
+          "incident-01",
+          "incident-04"
+        ],
+        "searches": null,
+        "diagnosis": "The issue is likely related to the tax calculation API, as it was recently enabled and caused a latency spike in the orders service. Additionally, the reporting job deployed yesterday might be causing the delayed email notifications."
+      },
+      {
+        "round": 1,
+        "id": "p02",
+        "statusCode": 200,
+        "latencyMs": 25913,
+        "answered": true,
+        "cited": [
+          "incident-22",
+          "incident-02"
+        ],
+        "searches": null,
+        "diagnosis": "Based on the provided incidents, the issue seems to be related to a security hardening change that modified the allowed origins list, omitting an important wildcard rule. This change might be causing the CORS errors in the browser console and the authentication outage. The fact that the single-page app is also showing cross-origin errors suggests that the issue is related to the CORS configuration. The incident \u0027incident-22\u0027 describes a similar issue where a security hardening change caused CORS errors, and the missing origin pattern was restored to fix the issue. Therefore, the recommended action would be to investigate and restore the missing origin pattern to fix the CORS errors and authentication outage."
+      },
+      {
+        "round": 1,
+        "id": "p03",
+        "statusCode": 200,
+        "latencyMs": 9520,
+        "answered": true,
+        "cited": [
+          "incident-05"
+        ],
+        "searches": null,
+        "diagnosis": "Database Deadlocks After Schema Change (incident-05)"
+      },
+      {
+        "round": 1,
+        "id": "p04",
+        "statusCode": 200,
+        "latencyMs": 24066,
+        "answered": true,
+        "cited": [
+          "incident-15",
+          "incident-07",
+          "incident-22"
+        ],
+        "searches": null,
+        "diagnosis": "The symptoms described in the question are consistent with a DNS misconfiguration issue, similar to incident-15. However, the additional symptom of file storage unavailability after metadata service upgrade (incident-07) suggests that there might be a connection between the DNS issue and the file storage service. The fact that the file storage issue is specific to one region and some customers are experiencing DNS issues depending on their internet provider suggests that the issue might be related to the regional diversity of clients. The presence of a public SDK issue (incident-20) and a CORS issue (incident-22) does not seem to be directly related to the current symptoms. Therefore, the diagnosis is focused on the DNS misconfiguration issue and its potential impact on the file storage service, similar to incident-15."
+      },
+      {
+        "round": 1,
+        "id": "p05",
+        "statusCode": 200,
+        "latencyMs": 12930,
+        "answered": true,
+        "cited": [
+          "incident-23"
+        ],
+        "searches": null,
+        "diagnosis": "The issue is likely related to the clock skew in the scheduler cluster, causing the daily reporting jobs to be stuck in the past and not being processed correctly."
+      },
+      {
+        "round": 1,
+        "id": "p06",
+        "statusCode": 200,
+        "latencyMs": 10394,
+        "answered": true,
+        "cited": [
+          "incident-09",
+          "incident-01"
+        ],
+        "searches": null,
+        "diagnosis": "Rate Limiter Misconfiguration Blocking Internal Services"
+      },
+      {
+        "round": 2,
+        "id": "p01",
+        "statusCode": 200,
+        "latencyMs": 12364,
+        "answered": true,
+        "cited": [
+          "incident-01",
+          "incident-04"
+        ],
+        "searches": null,
+        "diagnosis": "The issue might be related to the tax calculation API, as it was recently enabled and caused a latency spike in the orders service. Additionally, the reporting job deployment might have caused a backlog in the notification queue, leading to delayed emails."
+      },
+      {
+        "round": 2,
+        "id": "p02",
+        "statusCode": 200,
+        "latencyMs": 17039,
+        "answered": true,
+        "cited": [
+          "incident-22",
+          "incident-02"
+        ],
+        "searches": null,
+        "diagnosis": "Based on the provided incidents, the issue seems to be related to a security hardening change that modified the allowed origins list, omitting an important wildcard rule. This change might be causing the CORS errors in the browser console and the authentication outage. The fact that the single-page app is also showing cross-origin errors suggests that the issue is related to the CORS configuration. The incident \u0027incident-22\u0027 describes a similar issue where a security hardening change caused CORS errors, and the missing origin pattern was restored to fix the issue. Therefore, the recommended action would be to investigate and restore the missing origin pattern to fix the CORS errors and authentication outage."
+      },
+      {
+        "round": 2,
+        "id": "p03",
+        "statusCode": 200,
+        "latencyMs": 6266,
+        "answered": true,
+        "cited": [
+          "incident-05"
+        ],
+        "searches": null,
+        "diagnosis": "Database Deadlocks After Schema Change (incident-05)"
+      },
+      {
+        "round": 2,
+        "id": "p04",
+        "statusCode": 200,
+        "latencyMs": 19556,
+        "answered": true,
+        "cited": [
+          "incident-15",
+          "incident-07",
+          "incident-22"
+        ],
+        "searches": null,
+        "diagnosis": "The symptoms described in the question are consistent with a DNS misconfiguration issue, similar to incident-15. However, the additional symptom of file storage unavailability after metadata service upgrade (incident-07) suggests that there might be a connection between the DNS issue and the file storage service. The fact that the file storage issue is specific to one region and some customers are experiencing DNS issues depending on their internet provider suggests that the issue might be related to the regional diversity of clients. The presence of a public SDK issue (incident-20) and a CORS issue (incident-22) does not seem to be directly related to the current symptoms. Therefore, the diagnosis is focused on the DNS misconfiguration issue and its potential impact on the file storage service, similar to incident-15."
+      },
+      {
+        "round": 2,
+        "id": "p05",
+        "statusCode": 200,
+        "latencyMs": 8546,
+        "answered": true,
+        "cited": [
+          "incident-23"
+        ],
+        "searches": null,
+        "diagnosis": "The issue is likely related to the clock skew in the scheduler cluster, causing the daily reporting jobs to be stuck in the past and not being processed correctly."
+      },
+      {
+        "round": 2,
+        "id": "p06",
+        "statusCode": 200,
+        "latencyMs": 9299,
+        "answered": true,
+        "cited": [
+          "incident-01"
+        ],
+        "searches": null,
+        "diagnosis": "The API key printed in plain text in the CI build logs may be the cause of the API Gateway throttling internal services with 429 responses."
+      },
+      {
+        "round": 3,
+        "id": "p01",
+        "statusCode": 200,
+        "latencyMs": 12390,
+        "answered": true,
+        "cited": [
+          "incident-01",
+          "incident-04"
+        ],
+        "searches": null,
+        "diagnosis": "The issue might be related to the tax calculation API, as it was recently enabled and caused a latency spike in the orders service. Additionally, the reporting job deployment might have caused a backlog in the notification queue, leading to delayed emails."
+      },
+      {
+        "round": 3,
+        "id": "p02",
+        "statusCode": 200,
+        "latencyMs": 16789,
+        "answered": true,
+        "cited": [
+          "incident-22",
+          "incident-02"
+        ],
+        "searches": null,
+        "diagnosis": "Based on the provided incidents, the issue seems to be related to a security hardening change that modified the allowed origins list, omitting an important wildcard rule. This change might be causing the CORS errors in the browser console and the authentication outage. The fact that the single-page app is also showing cross-origin errors suggests that the issue is related to the CORS configuration. The incident \u0027incident-22\u0027 describes a similar issue where a security hardening change caused CORS errors, and the missing origin pattern was restored to fix the issue. Therefore, the recommended action would be to investigate and restore the missing origin pattern to fix the CORS errors and authentication outage."
+      },
+      {
+        "round": 3,
+        "id": "p03",
+        "statusCode": 200,
+        "latencyMs": 6678,
+        "answered": true,
+        "cited": [
+          "incident-05"
+        ],
+        "searches": null,
+        "diagnosis": "Database Deadlocks After Schema Change (incident-05)"
+      },
+      {
+        "round": 3,
+        "id": "p04",
+        "statusCode": 200,
+        "latencyMs": 19874,
+        "answered": true,
+        "cited": [
+          "incident-15",
+          "incident-07",
+          "incident-22"
+        ],
+        "searches": null,
+        "diagnosis": "The symptoms described in the question are consistent with a DNS misconfiguration issue, similar to incident-15. However, the additional symptom of file storage unavailability after metadata service upgrade (incident-07) suggests that there might be a connection between the DNS issue and the file storage service. The fact that the file storage issue is specific to one region and some customers are experiencing DNS issues depending on their internet provider suggests that the issue might be related to the regional diversity of clients. The presence of a public SDK issue (incident-20) and a CORS issue (incident-22) does not seem to be directly related to the current symptoms. Therefore, the diagnosis is focused on the DNS misconfiguration issue and its potential impact on the file storage service, similar to incident-15."
+      },
+      {
+        "round": 3,
+        "id": "p05",
+        "statusCode": 200,
+        "latencyMs": 8737,
+        "answered": true,
+        "cited": [
+          "incident-23"
+        ],
+        "searches": null,
+        "diagnosis": "The issue is likely related to the clock skew in the scheduler cluster, causing the daily reporting jobs to be stuck in the past and not being processed correctly."
+      },
+      {
+        "round": 3,
+        "id": "p06",
+        "statusCode": 200,
+        "latencyMs": 9138,
+        "answered": true,
+        "cited": [
+          "incident-01"
+        ],
+        "searches": null,
+        "diagnosis": "The API key printed in plain text in the CI build logs may be the cause of the API Gateway throttling internal services with 429 responses."
+      }
+    ],
+    "workflow": [
+      {
+        "round": 1,
+        "id": "p01",
+        "statusCode": 200,
+        "latencyMs": 25260,
+        "answered": true,
+        "cited": [
+          "incident-01",
+          "incident-04"
+        ],
+        "searches": [
+          "Checkout in the orders service takes many seconds per request",
+          "Notification emails arrive hours late"
+        ],
+        "diagnosis": "Checkout in the orders service takes many seconds per request: The issue with checkout in the orders service taking many seconds per request is likely related to the API latency spike incident (incident-01).\n\nNotification emails arrive hours late: Based on incident-04, the root cause of delayed notification emails is likely due to the misconfiguration of the reporting job consuming messages from the same queue as the email worker. This is supported by the fact that other notification channels such as push and SMS were unaffected."
+      },
+      {
+        "round": 1,
+        "id": "p02",
+        "statusCode": 200,
+        "latencyMs": 26956,
+        "answered": true,
+        "cited": [
+          "incident-02",
+          "incident-22"
+        ],
+        "searches": [
+          "Nobody can log in because newly issued tokens are rejected",
+          "Single-page app shows cross-origin errors in the browser console when calling the API"
+        ],
+        "diagnosis": "Nobody can log in because newly issued tokens are rejected: The issue is likely related to the Authentication Outage After Certificate Rotation incident (incident-02). The root cause of this incident was that the signing certificate for JSON Web Tokens was rotated, but a legacy validation service still depended on a statically configured public key. This is similar to the current issue, where newly issued tokens are rejected. It is likely that a similar configuration issue is causing the problem.\n\nSingle-page app shows cross-origin errors in the browser console when calling the API: The single-page app is experiencing cross-origin errors due to a misconfigured CORS policy, likely caused by a recent security hardening change."
+      },
+      {
+        "round": 1,
+        "id": "p03",
+        "statusCode": 200,
+        "latencyMs": 25993,
+        "answered": true,
+        "cited": [
+          "incident-05",
+          "incident-01",
+          "incident-25"
+        ],
+        "searches": [
+          "Invoice generation fails or times out for some customers after schema change",
+          "Admin page that lists customer accounts becomes extremely slow to load after schema change"
+        ],
+        "diagnosis": "Invoice generation fails or times out for some customers after schema change: Database Deadlocks After Schema Change (incident-05) is relevant to the problem. The root cause of the issue is likely related to the schema migration and the new index on a frequently updated column, which changed the lock order and led to an increase in deadlocks between the invoice writer and a reporting reader. This could be causing the invoice generation to fail or timeout for some customers.\n\nAdmin page that lists customer accounts becomes extremely slow to load after schema change: The admin page that lists customer accounts becomes extremely slow to load after schema change is likely due to N\u002B1 query behavior under the hood, as described in incident-25. The new column added to the dashboard triggered an additional database query per row to fetch related statistics, resulting in slow page loads, especially noticeable for tenants with many linked resources."
+      },
+      {
+        "round": 1,
+        "id": "p04",
+        "statusCode": 200,
+        "latencyMs": 16669,
+        "answered": true,
+        "cited": [
+          "incident-07",
+          "incident-15"
+        ],
+        "searches": [
+          "Customers in one region cannot upload or download files and get 500 errors",
+          "Customers cannot resolve our public API hostname depending on their internet provider"
+        ],
+        "diagnosis": "Customers in one region cannot upload or download files and get 500 errors: The issue is likely related to the metadata service that stores file references, as indicated in incident-07. The metadata service was upgraded to a new version requiring a different TLS configuration, which caused one of the internal clients to fail to negotiate and block requests from that region.\n\nCustomers cannot resolve our public API hostname depending on their internet provider: DNS Misconfiguration Leading to Partial Outage (incident-15)"
+      },
+      {
+        "round": 1,
+        "id": "p05",
+        "statusCode": 200,
+        "latencyMs": 24660,
+        "answered": true,
+        "cited": [
+          "incident-14",
+          "incident-23"
+        ],
+        "searches": [
+          "Analytics workers get slower through the day",
+          "Daily reports stopped appearing",
+          "Input data keeps arriving"
+        ],
+        "diagnosis": "Analytics workers get slower through the day: Memory Leak in Background Worker Causing Node Restarts (incident-14)\n\nDaily reports stopped appearing: The daily reports stopped appearing due to clock skew in the scheduler cluster.\n\nInput data keeps arriving: The issue is likely related to the clock skew issue described in incident-23. The fact that input data continues to arrive but the daily reports stop appearing suggests that the workers are not receiving the reports in a timely manner due to the clock skew."
+      },
+      {
+        "round": 1,
+        "id": "p06",
+        "statusCode": 200,
+        "latencyMs": 29267,
+        "answered": true,
+        "cited": [
+          "incident-09",
+          "incident-18"
+        ],
+        "searches": [
+          "Gateway throttled internal services with 429 responses",
+          "API key printed in plain text in the CI build logs"
+        ],
+        "diagnosis": "Gateway throttled internal services with 429 responses: Rate Limiter Misconfiguration Blocking Internal Services (incident-09)\n\nAPI key printed in plain text in the CI build logs: The issue is related to the Secrets Checked into Repository Exposed in Build Logs incident (incident-18). The root cause is that pre-commit hooks to detect secrets were optional and not enforced, and build steps echoed environment variables during debugging. This led to the accidental commitment of an API key, which was then printed in build logs during a test run. The incident mentions that the exposed key was rotated immediately, enforced secret scanning was enabled for all repositories, and build scripts were updated to avoid printing sensitive values. This suggests that the problem is likely due to a similar misconfiguration or lack of enforcement of secret-handling best practices. The incident does not provide a direct solution, but it suggests that training was provided on secret-handling best practices, which may be relevant to the current issue. Further investigation is needed to determine the exact cause and solution for the current problem."
+      },
+      {
+        "round": 2,
+        "id": "p01",
+        "statusCode": 200,
+        "latencyMs": 20687,
+        "answered": true,
+        "cited": [
+          "incident-01",
+          "incident-04"
+        ],
+        "searches": [
+          "Checkout in the orders service takes many seconds per request",
+          "Notification emails arrive hours late"
+        ],
+        "diagnosis": "Checkout in the orders service takes many seconds per request: The issue with checkout in the orders service taking many seconds per request is likely related to the API latency spike incident (incident-01).\n\nNotification emails arrive hours late: Based on incident-04, the root cause of delayed notification emails is likely due to the misconfiguration of the reporting job consuming messages from the same queue as the email worker. This is supported by the fact that other notification channels such as push and SMS were unaffected."
+      },
+      {
+        "round": 2,
+        "id": "p02",
+        "statusCode": 200,
+        "latencyMs": 25045,
+        "answered": true,
+        "cited": [
+          "incident-02",
+          "incident-22"
+        ],
+        "searches": [
+          "Nobody can log in because newly issued tokens are rejected",
+          "Single-page app shows cross-origin errors in the browser console when calling the API"
+        ],
+        "diagnosis": "Nobody can log in because newly issued tokens are rejected: The issue is likely related to the Authentication Outage After Certificate Rotation incident (incident-02). The root cause of this incident was that the signing certificate for JSON Web Tokens was rotated, but a legacy validation service still depended on a statically configured public key. This is similar to the current issue, where newly issued tokens are rejected. It is likely that a similar configuration issue is causing the problem.\n\nSingle-page app shows cross-origin errors in the browser console when calling the API: The single-page app is experiencing cross-origin errors due to a misconfigured CORS policy, likely caused by a recent security hardening change."
+      },
+      {
+        "round": 2,
+        "id": "p03",
+        "statusCode": 200,
+        "latencyMs": 24168,
+        "answered": true,
+        "cited": [
+          "incident-05",
+          "incident-01",
+          "incident-25"
+        ],
+        "searches": [
+          "Invoice generation fails or times out for some customers after schema change",
+          "Admin page that lists customer accounts becomes extremely slow to load after schema change"
+        ],
+        "diagnosis": "Invoice generation fails or times out for some customers after schema change: Database Deadlocks After Schema Change (incident-05) is relevant to the problem. The root cause of the issue is likely related to the schema migration and the new index on a frequently updated column, which changed the lock order and led to an increase in deadlocks between the invoice writer and a reporting reader. This could be causing the invoice generation to fail or timeout for some customers.\n\nAdmin page that lists customer accounts becomes extremely slow to load after schema change: The admin page that lists customer accounts becomes extremely slow to load after schema change is likely due to N\u002B1 query behavior under the hood, as described in incident #incident-25. The new column added to the dashboard triggered an additional database query per row to fetch related statistics, resulting in slow page loads, especially noticeable for tenants with many linked resources."
+      },
+      {
+        "round": 2,
+        "id": "p04",
+        "statusCode": 200,
+        "latencyMs": 16830,
+        "answered": true,
+        "cited": [
+          "incident-07",
+          "incident-15"
+        ],
+        "searches": [
+          "Customers in one region cannot upload or download files and get 500 errors",
+          "Customers cannot resolve our public API hostname depending on their internet provider"
+        ],
+        "diagnosis": "Customers in one region cannot upload or download files and get 500 errors: The issue is likely related to the metadata service that stores file references, as indicated in incident-07. The metadata service was upgraded to a new version requiring a different TLS configuration, which caused one of the internal clients to fail to negotiate and block requests from that region.\n\nCustomers cannot resolve our public API hostname depending on their internet provider: DNS Misconfiguration Leading to Partial Outage (incident-15)"
+      },
+      {
+        "round": 2,
+        "id": "p05",
+        "statusCode": 200,
+        "latencyMs": 26721,
+        "answered": true,
+        "cited": [
+          "incident-14",
+          "incident-23"
+        ],
+        "searches": [
+          "Analytics workers get slower through the day",
+          "Daily reports stopped appearing",
+          "Input data keeps arriving"
+        ],
+        "diagnosis": "Analytics workers get slower through the day: Memory Leak in Background Worker Causing Node Restarts (incident-14)\n\nDaily reports stopped appearing: The daily reports stopped appearing due to clock skew in the scheduler cluster.\n\nInput data keeps arriving: The issue is likely related to the clock skew issue described in incident-23. The fact that input data continues to arrive but the daily reports stop appearing suggests that the workers are not receiving the correct timestamps to process the jobs. This is consistent with the root cause of the stuck batch job due to clock skew, where the scheduler logs showed jobs as \u0027running\u0027 indefinitely due to the node\u0027s significant clock skew."
+      },
+      {
+        "round": 2,
+        "id": "p06",
+        "statusCode": 200,
+        "latencyMs": 29103,
+        "answered": true,
+        "cited": [
+          "incident-09",
+          "incident-18"
+        ],
+        "searches": [
+          "Gateway throttled internal services with 429 responses",
+          "API key printed in plain text in the CI build logs"
+        ],
+        "diagnosis": "Gateway throttled internal services with 429 responses: Rate Limiter Misconfiguration Blocking Internal Services (incident-09)\n\nAPI key printed in plain text in the CI build logs: The issue is related to the Secrets Checked into Repository Exposed in Build Logs incident (incident-18). The root cause is that pre-commit hooks to detect secrets were optional and not enforced, and build steps echoed environment variables during debugging. This led to the accidental commitment of an API key, which was then printed in build logs during a test run. The incident mentions that the exposed key was rotated immediately, enforced secret scanning was enabled for all repositories, and build scripts were updated to avoid printing sensitive values. This suggests that the problem is likely due to a similar misconfiguration or lack of enforcement of secret-handling best practices. The incident does not provide a direct solution, but it suggests that training was provided on secret-handling best practices, which may be relevant to the current issue. Further investigation is needed to determine the exact cause and solution for the current problem."
+      },
+      {
+        "round": 3,
+        "id": "p01",
+        "statusCode": 200,
+        "latencyMs": 20542,
+        "answered": true,
+        "cited": [
+          "incident-01",
+          "incident-04"
+        ],
+        "searches": [
+          "Checkout in the orders service takes many seconds per request",
+          "Notification emails arrive hours late"
+        ],
+        "diagnosis": "Checkout in the orders service takes many seconds per request: The issue with checkout in the orders service taking many seconds per request is likely related to the API latency spike incident (incident-01).\n\nNotification emails arrive hours late: Based on incident-04, the root cause of delayed notification emails is likely due to the misconfiguration of the reporting job consuming messages from the same queue as the email worker. This is supported by the fact that other notification channels such as push and SMS were unaffected."
+      },
+      {
+        "round": 3,
+        "id": "p02",
+        "statusCode": 200,
+        "latencyMs": 27009,
+        "answered": true,
+        "cited": [
+          "incident-02",
+          "incident-22"
+        ],
+        "searches": [
+          "Nobody can log in because newly issued tokens are rejected",
+          "Single-page app shows cross-origin errors in the browser console when calling the API"
+        ],
+        "diagnosis": "Nobody can log in because newly issued tokens are rejected: The issue is likely related to the Authentication Outage After Certificate Rotation incident (incident-02). The root cause of this incident was that the signing certificate for JSON Web Tokens was rotated, but a legacy validation service still depended on a statically configured public key. This is similar to the current issue, where newly issued tokens are rejected. It is likely that a similar configuration issue is causing the problem.\n\nSingle-page app shows cross-origin errors in the browser console when calling the API: The single-page app is experiencing cross-origin errors due to a misconfigured CORS policy, likely caused by a recent security hardening change."
+      },
+      {
+        "round": 3,
+        "id": "p03",
+        "statusCode": 200,
+        "latencyMs": 25322,
+        "answered": true,
+        "cited": [
+          "incident-05",
+          "incident-01",
+          "incident-25"
+        ],
+        "searches": [
+          "Invoice generation fails or times out for some customers after schema change",
+          "Admin page that lists customer accounts becomes extremely slow to load after schema change"
+        ],
+        "diagnosis": "Invoice generation fails or times out for some customers after schema change: Database Deadlocks After Schema Change (incident-05) is relevant to the problem. The root cause of the issue is likely related to the schema migration and the new index on a frequently updated column, which changed the lock order and led to an increase in deadlocks between the invoice writer and a reporting reader. This could be causing the invoice generation to fail or timeout for some customers.\n\nAdmin page that lists customer accounts becomes extremely slow to load after schema change: The admin page that lists customer accounts becomes extremely slow to load after schema change is likely due to N\u002B1 query behavior under the hood, as described in incident #incident-25. The new column added to the dashboard triggered an additional database query per row to fetch related statistics, resulting in slow page loads, especially noticeable for tenants with many linked resources."
+      },
+      {
+        "round": 3,
+        "id": "p04",
+        "statusCode": 200,
+        "latencyMs": 16604,
+        "answered": true,
+        "cited": [
+          "incident-07",
+          "incident-15"
+        ],
+        "searches": [
+          "Customers in one region cannot upload or download files and get 500 errors",
+          "Customers cannot resolve our public API hostname depending on their internet provider"
+        ],
+        "diagnosis": "Customers in one region cannot upload or download files and get 500 errors: The issue is likely related to the metadata service that stores file references, as indicated in incident-07. The metadata service was upgraded to a new version requiring a different TLS configuration, which caused one of the internal clients to fail to negotiate and block requests from that region.\n\nCustomers cannot resolve our public API hostname depending on their internet provider: DNS Misconfiguration Leading to Partial Outage (incident-15)"
+      },
+      {
+        "round": 3,
+        "id": "p05",
+        "statusCode": 200,
+        "latencyMs": 24355,
+        "answered": true,
+        "cited": [
+          "incident-14",
+          "incident-23"
+        ],
+        "searches": [
+          "Analytics workers get slower through the day",
+          "Daily reports stopped appearing",
+          "Input data keeps arriving"
+        ],
+        "diagnosis": "Analytics workers get slower through the day: Memory Leak in Background Worker Causing Node Restarts (incident-14)\n\nDaily reports stopped appearing: The daily reports stopped appearing due to clock skew in the scheduler cluster.\n\nInput data keeps arriving: The issue is likely related to the clock skew issue described in incident-23. The fact that input data continues to arrive but the daily reports stop appearing suggests that the workers are not receiving the reports in a timely manner due to the clock skew."
+      },
+      {
+        "round": 3,
+        "id": "p06",
+        "statusCode": 200,
+        "latencyMs": 30205,
+        "answered": true,
+        "cited": [
+          "incident-09",
+          "incident-18"
+        ],
+        "searches": [
+          "Gateway throttled internal services with 429 responses",
+          "API key printed in plain text in the CI build logs"
+        ],
+        "diagnosis": "Gateway throttled internal services with 429 responses: Rate Limiter Misconfiguration Blocking Internal Services (incident-09)\n\nAPI key printed in plain text in the CI build logs: The issue is related to the Secrets Checked into Repository Exposed in Build Logs incident (incident-18). The root cause is that pre-commit hooks to detect secrets were optional and not enforced, and build steps echoed environment variables during debugging. This led to the accidental commitment of an API key, which was then printed in build logs during a test run. The incident mentions that the exposed key was rotated immediately, enforced secret scanning was enabled for all repositories, and build scripts were updated to avoid printing sensitive values. This suggests that the problem is likely due to a similar misconfiguration or lack of enforcement of secret-handling best practices. The incident does not provide a direct solution, but it suggests that training was provided on secret-handling best practices, which may be relevant to the current issue. Further investigation is needed to determine the exact cause and solution for the current problem."
+      }
+    ]
+  },
+  "goldenWorkflow": {
+    "answerable": 25,
+    "negatives": 10,
+    "answeredCorrectly": 21,
+    "answeredWithoutExpected": 0,
+    "wronglyRefused": 1,
+    "negativesRefused": 10,
+    "negativesAnswered": 0,
+    "errors": 3,
+    "errors502": 3,
+    "citations": 22,
+    "wrongCitations": 1,
+    "citationPrecision": 0.9545454545454546,
+    "latencyP50Ms": 10298.8888,
+    "latencyP95Ms": 28996.6674,
+    "llmLatencyP50Ms": 13666.083,
+    "llmLatencyP95Ms": 28996.6674,
+    "confidenceCounts": {
+      "High": 17,
+      "Medium": 4,
+      "None": 11
+    }
+  },
+  "goldenWorkflowProblems": [
+    {
+      "id": "a01",
+      "problems": 1
+    },
+    {
+      "id": "a02",
+      "problems": 2
+    },
+    {
+      "id": "a03",
+      "problems": 2
+    },
+    {
+      "id": "a04",
+      "problems": 1
+    },
+    {
+      "id": "a05",
+      "problems": 1
+    },
+    {
+      "id": "a06",
+      "problems": null
+    },
+    {
+      "id": "a07",
+      "problems": 1
+    },
+    {
+      "id": "a08",
+      "problems": null
+    },
+    {
+      "id": "a09",
+      "problems": 1
+    },
+    {
+      "id": "a10",
+      "problems": 2
+    },
+    {
+      "id": "a11",
+      "problems": 2
+    },
+    {
+      "id": "a12",
+      "problems": 2
+    },
+    {
+      "id": "a13",
+      "problems": 2
+    },
+    {
+      "id": "a14",
+      "problems": 2
+    },
+    {
+      "id": "a15",
+      "problems": 2
+    },
+    {
+      "id": "a16",
+      "problems": 2
+    },
+    {
+      "id": "a17",
+      "problems": 1
+    },
+    {
+      "id": "a18",
+      "problems": 1
+    },
+    {
+      "id": "a19",
+      "problems": 3
+    },
+    {
+      "id": "a20",
+      "problems": 1
+    },
+    {
+      "id": "a21",
+      "problems": null
+    },
+    {
+      "id": "a22",
+      "problems": 1
+    },
+    {
+      "id": "a23",
+      "problems": 2
+    },
+    {
+      "id": "a24",
+      "problems": 1
+    },
+    {
+      "id": "a25",
+      "problems": 2
+    },
+    {
+      "id": "n01",
+      "problems": 2
+    },
+    {
+      "id": "n02",
+      "problems": 2
+    },
+    {
+      "id": "n03",
+      "problems": 1
+    },
+    {
+      "id": "n04",
+      "problems": 3
+    },
+    {
+      "id": "n05",
+      "problems": 2
+    },
+    {
+      "id": "o01",
+      "problems": 2
+    },
+    {
+      "id": "o02",
+      "problems": 3
+    },
+    {
+      "id": "o03",
+      "problems": 2
+    },
+    {
+      "id": "o04",
+      "problems": 2
+    },
+    {
+      "id": "o05",
+      "problems": 3
+    }
+  ]
+}

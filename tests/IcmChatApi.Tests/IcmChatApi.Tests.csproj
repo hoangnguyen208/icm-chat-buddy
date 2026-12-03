@@ -28,6 +28,7 @@
         <Compile Include="..\..\evals\IcmChatBuddy.Evals\AnswerMetrics.cs" Link="Evals\Linked\AnswerMetrics.cs" />
         <Compile Include="..\..\evals\IcmChatBuddy.Evals\TextCitations.cs" Link="Evals\Linked\TextCitations.cs" />
         <None Include="..\..\evals\golden.json" Link="Data\golden.json" CopyToOutputDirectory="PreserveNewest" />
+        <None Include="..\..\evals\golden-multiproblem.json" Link="Data\golden-multiproblem.json" CopyToOutputDirectory="PreserveNewest" />
     </ItemGroup>
 
     <ItemGroup>
