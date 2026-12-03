@@ -35,13 +35,20 @@ public sealed class IcmAssistant
         _metrics = metrics;
     }
 
-    public async Task<ValidatedAnswer> AskAsync(string question, CancellationToken ct)
+    /// <param name="onRetrieved">Called once retrieval is done, before the model call: lets a streaming endpoint show
+    /// the evidence in ~0.1 s while the answer takes seconds.</param>
+    public async Task<ValidatedAnswer> AskAsync(
+        string question, CancellationToken ct, Func<IReadOnlyList<IcmSearchResult>, ValueTask>? onRetrieved = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(question);
 
         // 1. Retrieve in code (not via a tool call): we must see the evidence before deciding to answer.
         var retrieved = await _retriever.SearchAsync(question, ct);
         _metrics.RecordRetrievedIncidents(retrieved.Count);
+        if (onRetrieved is not null)
+        {
+            await onRetrieved(retrieved);
+        }
         if (retrieved.Count == 0)
         {
             _logger.LogInformation("No relevant incidents retrieved; refusing without calling the model");

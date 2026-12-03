@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 using IcmChatApi.Answering;
 
 namespace IcmChatApi.Models;
@@ -28,3 +28,14 @@ public sealed record ChatAnswer(
 }
 
 public sealed record ChatCitation(string IncidentId, string? Title, string Reason, double? Relevance);
+
+/// <summary>
+/// Server-sent event payloads of POST /api/chat/stream, in order: "retrieved", then "answer" or "error".
+/// The answer is the same validated ChatAnswer as POST /api/chat: nothing unvalidated is ever streamed.
+/// </summary>
+public sealed record RetrievedEvent(IReadOnlyList<RetrievedIncident> Incidents);
+
+public sealed record RetrievedIncident(string IncidentId, string? Title, double? Relevance);
+
+/// <summary>A failure after the stream started (HTTP 200 already sent): same fields as ProblemDetails.</summary>
+public sealed record StreamError(int Status, string Title, string Detail);

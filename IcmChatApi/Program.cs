@@ -65,6 +65,8 @@ else
 
 builder.Services.AddControllers()
     .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter())); // "High", not 3
+// Server-sent events (TypedResults) serialize with the minimal-API JSON options, not MVC's: same enum format.
+builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 // Errors become RFC 7807 ProblemDetails (with traceId); exception details never reach the client.
 builder.Services.AddProblemDetails();
 builder.Services.AddChatRateLimiting(rateLimits);

@@ -276,6 +276,21 @@ Send a natural-language query about an IT incident.
 - `499 Client Closed Request` — Request was cancelled
 - `502 Bad Gateway` — The language model returned an invalid answer twice
 - `500 Internal Server Error` — Unexpected error
+- `429 Too Many Requests` — Per-client limit (default: burst 5, 10/minute) or the model queue is full; has `Retry-After`
+
+### `POST /api/chat/stream`
+
+Same request and the same validated answer, as server-sent events, so a client can show the evidence before the
+model has finished:
+
+```
+event: retrieved      (~0.1 s)  {"incidents":[{"incidentId":"incident-07","title":"...","relevance":0.62}]}
+event: answer         (seconds) same body as POST /api/chat
+event: error          instead of answer, after the stream started: {"status":502|429|500,"title":"...","detail":"..."}
+```
+
+Only validated content is streamed: raw model tokens are not, because citations are checked after the full answer.
+Validation errors (400) and the per-client limit (429) are returned before the stream starts.
 
 ### Health endpoints (development only)
 
