@@ -28,6 +28,10 @@ public sealed class SystemUnderTest : IAsyncDisposable
     public static async Task<SystemUnderTest> StartAsync(int expectedDocuments, bool waitForApi, CancellationToken ct)
     {
         var builder = await DistributedApplicationTestingBuilder.CreateAsync<Projects.IcmChatBuddy_AppHost>(ct);
+        // One client asking 35 questions back to back is the point of an eval, not abuse: lift the per-client limit.
+        builder.CreateResourceBuilder<ProjectResource>("IcmChatApi")
+            .WithEnvironment("RateLimiting__PerClientBurst", "1000")
+            .WithEnvironment("RateLimiting__PerClientPerMinute", "1000");
         var app = await builder.BuildAsync(ct);
         await app.StartAsync(ct);
         await app.ResourceNotifications.WaitForResourceAsync("ingestionService", KnownResourceStates.Running, ct);

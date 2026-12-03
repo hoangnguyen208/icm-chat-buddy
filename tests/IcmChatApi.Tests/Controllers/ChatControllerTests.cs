@@ -1,6 +1,7 @@
 using IcmChatApi.Answering;
 using IcmChatApi.Controllers;
 using IcmChatApi.Models;
+using IcmChatApi.RateLimiting;
 using IcmChatApi.Tests.TestDoubles;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -23,7 +24,7 @@ public class ChatControllerTests
         FakeChatClient chat, IcmSearchResult[] retrieved, ILogger<ChatController>? logger = null)
     {
         var assistant = new IcmAssistant(chat, new FakeRetriever(retrieved), NullLogger<IcmAssistant>.Instance, TestMetrics.Create().Metrics);
-        var controller = new ChatController(assistant, logger ?? NullLogger<ChatController>.Instance);
+        var controller = new ChatController(assistant, logger ?? NullLogger<ChatController>.Instance, new ChatRateLimitOptions());
 
         // Problem() needs a ProblemDetailsFactory from DI, as it has in the real app.
         var services = new ServiceCollection().AddLogging().AddMvcCore().Services.BuildServiceProvider();
@@ -85,7 +86,7 @@ public class ChatControllerTests
         using var cts = new CancellationTokenSource();
         await cts.CancelAsync();
         var assistant = new IcmAssistant(new FakeChatClient(ValidJson), new CancelAwareRetriever(), NullLogger<IcmAssistant>.Instance, TestMetrics.Create().Metrics);
-        var controller = new ChatController(assistant, NullLogger<ChatController>.Instance);
+        var controller = new ChatController(assistant, NullLogger<ChatController>.Instance, new ChatRateLimitOptions());
 
         var result = await controller.Ask(Request(), cts.Token);
 

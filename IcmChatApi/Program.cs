@@ -3,6 +3,7 @@ using IcmChatApi.Answering;
 using IcmChatApi.Extensions;
 using IcmChatApi.Incidents;
 using IcmChatApi.Models;
+using IcmChatApi.RateLimiting;
 using IcmChatApi.Retrieval;
 using IcmChatApi.Telemetry;
 using Microsoft.Extensions.AI;
@@ -13,6 +14,8 @@ var builder = WebApplication.CreateBuilder(args);
 builder.AddServiceDefaults();
 
 builder.AddRedisDistributedCache("cache");
+var rateLimits = builder.Configuration.GetSection("RateLimiting").Get<ChatRateLimitOptions>() ?? new ChatRateLimitOptions();
+builder.Services.AddSingleton(rateLimits);
 
 bool useAzure = builder.Configuration.GetValue<bool>("useAzure");
 VectorScoreKind scoreKind;
@@ -38,6 +41,7 @@ if (!useAzure)
         .AddChatClient()
         .UseFunctionInvocation()
         .UseMeteredDistributedCache()
+        .UseConcurrencyLimit(rateLimits) // after the cache: cache hits never wait for a model slot
         .UseOpenTelemetry(configure: c => c.EnableSensitiveData = builder.Environment.IsDevelopment());
 }
 else
@@ -55,6 +59,7 @@ else
         .AddChatClient("gpt-5.2-chat")
         .UseFunctionInvocation()
         .UseMeteredDistributedCache()
+        .UseConcurrencyLimit(rateLimits) // after the cache: cache hits never wait for a model slot
         .UseOpenTelemetry(configure: c => c.EnableSensitiveData = builder.Environment.IsDevelopment());
 }
 
@@ -62,6 +67,7 @@ builder.Services.AddControllers()
     .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter())); // "High", not 3
 // Errors become RFC 7807 ProblemDetails (with traceId); exception details never reach the client.
 builder.Services.AddProblemDetails();
+builder.Services.AddChatRateLimiting(rateLimits);
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 builder.Services.AddOllamaResilienceHandler();
@@ -95,6 +101,9 @@ app.Logger.LogInformation("Loaded {IncidentCount} incidents from catalog", catal
 app.UseHttpsRedirection();
 
 app.UseAuthorization();
+
+// After the exception handler, before endpoints: rejected requests never reach the controller.
+app.UseRateLimiter();
 
 app.MapControllers();
 

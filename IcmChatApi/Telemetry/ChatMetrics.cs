@@ -12,6 +12,8 @@ public enum AnswerOutcome
     RefusedNoValidCitation,
     /// <summary>The model's output could not be parsed, even after a retry (HTTP 502).</summary>
     InvalidModelOutput,
+    /// <summary>All model slots busy and the wait queue full (HTTP 429).</summary>
+    RejectedBusy,
 }
 
 /// <summary>
@@ -51,6 +53,7 @@ public sealed class ChatMetrics
         AnswerOutcome.RefusedNothingRetrieved => "refused_nothing_retrieved",
         AnswerOutcome.RefusedNoValidCitation => "refused_no_valid_citation",
         AnswerOutcome.InvalidModelOutput => "invalid_model_output",
+        AnswerOutcome.RejectedBusy => "rejected_busy",
         _ => throw new ArgumentOutOfRangeException(nameof(outcome), outcome, null),
     };
 }

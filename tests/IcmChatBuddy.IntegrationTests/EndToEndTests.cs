@@ -25,6 +25,10 @@ public class EndToEndTests
 
         var ct = TestContext.Current.CancellationToken;
         var builder = await DistributedApplicationTestingBuilder.CreateAsync<Projects.IcmChatBuddy_AppHost>(ct);
+        // The test polls while ingestion runs; that is not abuse, so lift the per-client limit.
+        builder.CreateResourceBuilder<ProjectResource>("IcmChatApi")
+            .WithEnvironment("RateLimiting__PerClientBurst", "1000")
+            .WithEnvironment("RateLimiting__PerClientPerMinute", "1000");
         await using var app = await builder.BuildAsync(ct);
         await app.StartAsync(ct);
 

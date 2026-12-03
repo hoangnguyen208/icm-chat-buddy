@@ -1,5 +1,6 @@
 using System.Text;
 using IcmChatApi.Models;
+using IcmChatApi.RateLimiting;
 using IcmChatApi.Retrieval;
 using IcmChatApi.Telemetry;
 using Microsoft.Extensions.AI;
@@ -64,6 +65,11 @@ public sealed class IcmAssistant
         catch (AnswerFormatException)
         {
             _metrics.RecordAnswer(AnswerOutcome.InvalidModelOutput);
+            throw;
+        }
+        catch (ModelBusyException)
+        {
+            _metrics.RecordAnswer(AnswerOutcome.RejectedBusy);
             throw;
         }
 

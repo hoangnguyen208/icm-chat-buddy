@@ -1,5 +1,6 @@
 ﻿using IcmChatApi.Answering;
 using IcmChatApi.Models;
+using IcmChatApi.RateLimiting;
 using Microsoft.AspNetCore.Mvc;
 
 namespace IcmChatApi.Controllers;
@@ -10,17 +11,20 @@ public sealed class ChatController : ControllerBase
 {
     private readonly IcmAssistant _assistant;
     private readonly ILogger<ChatController> _logger;
+    private readonly ChatRateLimitOptions _rateLimits;
 
-    public ChatController(IcmAssistant assistant, ILogger<ChatController> logger)
+    public ChatController(IcmAssistant assistant, ILogger<ChatController> logger, ChatRateLimitOptions rateLimits)
     {
         _assistant = assistant;
         _logger = logger;
+        _rateLimits = rateLimits;
     }
 
     /// <summary>Diagnoses an incident from historical ICM incidents, with validated citations.</summary>
     [HttpPost]
     [ProducesResponseType<ChatAnswer>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status429TooManyRequests)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status502BadGateway)]
     public async Task<ActionResult<ChatAnswer>> Ask(ChatRequest request, CancellationToken cancellationToken)
     {
@@ -37,6 +41,16 @@ public sealed class ChatController : ControllerBase
                 title: "The language model returned an invalid answer.",
                 detail: "Please try again.",
                 statusCode: StatusCodes.Status502BadGateway);
+        }
+        catch (ModelBusyException)
+        {
+            // Every model slot is busy and the queue is full: shed load now instead of queueing without bound.
+            _logger.LogWarning("Chat request rejected: model busy; retry after {RetryAfterSeconds}s", _rateLimits.BusyRetryAfterSeconds);
+            Response.Headers.RetryAfter = _rateLimits.BusyRetryAfterSeconds.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            return Problem(
+                title: "The service is busy.",
+                detail: $"Please retry after {_rateLimits.BusyRetryAfterSeconds} seconds.",
+                statusCode: StatusCodes.Status429TooManyRequests);
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
