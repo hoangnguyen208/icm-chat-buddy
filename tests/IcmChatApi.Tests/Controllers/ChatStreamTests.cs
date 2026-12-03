@@ -38,7 +38,7 @@ public class ChatStreamTests
     private static async Task<List<(string Event, JsonElement Data)>> StreamAsync(IChatClient chat, params IcmSearchResult[] retrieved)
     {
         var assistant = new IcmAssistant(chat, new FakeRetriever(retrieved), NullLogger<IcmAssistant>.Instance, TestMetrics.Create().Metrics);
-        var controller = new ChatController(assistant, NullLogger<ChatController>.Instance, new ChatRateLimitOptions { BusyRetryAfterSeconds = 7 });
+        var controller = new ChatController(assistant, NullLogger<ChatController>.Instance, new ChatRateLimitOptions { BusyRetryAfterSeconds = 7 }, new InMemoryConversationStore());
         var result = controller.AskStream(new ChatRequest { Query = "Why could customers not upload files?" }, CancellationToken.None);
 
         // Same JSON options as Program.cs.

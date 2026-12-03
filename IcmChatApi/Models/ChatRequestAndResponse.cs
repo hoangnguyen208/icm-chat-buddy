@@ -8,23 +8,32 @@ public sealed class ChatRequest
     // [ApiController] turns a failed validation into an automatic 400 ProblemDetails.
     [Required, StringLength(2000, MinimumLength = 3)]
     public string Query { get; set; } = string.Empty;
+
+    /// <summary>Continue a conversation: the conversationId of an earlier answer. Omit to start a new one.</summary>
+    [RegularExpression("^[A-Za-z0-9-]{1,64}$")]
+    public string? ConversationId { get; set; }
 }
 
-/// <summary>Public API contract for POST /api/chat. Answered = false means "not enough data in ICM history".</summary>
+/// <summary>
+/// Public API contract for POST /api/chat. Answered = false means "not enough data in ICM history".
+/// Send ConversationId with the next question to ask a follow-up.
+/// </summary>
 public sealed record ChatAnswer(
     bool Answered,
     string Diagnosis,
     IReadOnlyList<string> RecommendedActions,
     IReadOnlyList<ChatCitation> Citations,
-    Confidence Confidence)
+    Confidence Confidence,
+    string ConversationId)
 {
     // Internal diagnostics (e.g. dropped hallucinated citation IDs) stay in logs, not in the public contract.
-    public static ChatAnswer From(ValidatedAnswer answer) => new(
+    public static ChatAnswer From(ValidatedAnswer answer, string conversationId) => new(
         answer.Answered,
         answer.Diagnosis,
         answer.RecommendedActions,
         answer.Citations.Select(c => new ChatCitation(c.IncidentId, c.Title, c.Reason, c.Relevance)).ToList(),
-        answer.Confidence);
+        answer.Confidence,
+        conversationId);
 }
 
 public sealed record ChatCitation(string IncidentId, string? Title, string Reason, double? Relevance);

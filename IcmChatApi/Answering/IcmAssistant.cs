@@ -1,4 +1,5 @@
 using System.Text;
+using IcmChatApi.Conversations;
 using IcmChatApi.Models;
 using IcmChatApi.RateLimiting;
 using IcmChatApi.Retrieval;
@@ -23,27 +24,34 @@ public sealed class IcmAssistant
     private readonly IIncidentRetriever _retriever;
     private readonly ILogger<IcmAssistant> _logger;
     private readonly ChatMetrics _metrics;
+    private readonly RetrievalOptions _options;
 
     // Temperature 0: same question + same context => same answer. Needed for repeatable evals (M2) and caching.
     private static readonly ChatOptions Options = new() { Temperature = 0 };
 
-    public IcmAssistant(IChatClient chatClient, IIncidentRetriever retriever, ILogger<IcmAssistant> logger, ChatMetrics metrics)
+    public IcmAssistant(
+        IChatClient chatClient, IIncidentRetriever retriever, ILogger<IcmAssistant> logger, ChatMetrics metrics,
+        RetrievalOptions? retrievalOptions = null)
     {
         _chatClient = chatClient;
         _retriever = retriever;
         _logger = logger;
         _metrics = metrics;
+        _options = retrievalOptions ?? new RetrievalOptions();
     }
 
     /// <param name="onRetrieved">Called once retrieval is done, before the model call: lets a streaming endpoint show
     /// the evidence in ~0.1 s while the answer takes seconds.</param>
+    /// <param name="history">Earlier turns of the same conversation, oldest first (empty for a new conversation).</param>
     public async Task<ValidatedAnswer> AskAsync(
-        string question, CancellationToken ct, Func<IReadOnlyList<IcmSearchResult>, ValueTask>? onRetrieved = null)
+        string question, CancellationToken ct, Func<IReadOnlyList<IcmSearchResult>, ValueTask>? onRetrieved = null,
+        IReadOnlyList<ConversationTurn>? history = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(question);
 
         // 1. Retrieve in code (not via a tool call): we must see the evidence before deciding to answer.
-        var retrieved = await _retriever.SearchAsync(question, ct);
+        history ??= [];
+        var retrieved = await RetrieveAsync(question, history, ct);
         _metrics.RecordRetrievedIncidents(retrieved.Count);
         if (onRetrieved is not null)
         {
@@ -57,11 +65,16 @@ public sealed class IcmAssistant
         }
 
         // 2. One typed LLM call over the retrieved incidents only.
-        List<ChatMessage> messages =
-        [
-            new(ChatRole.System, SystemPrompt),
-            new(ChatRole.User, BuildUserMessage(question, retrieved)),
-        ];
+        List<ChatMessage> messages = [new(ChatRole.System, SystemPrompt)];
+        foreach (var turn in history)
+        {
+            // Earlier turns give the model the subject of a follow-up; their incidents are not re-sent as evidence.
+            messages.Add(new ChatMessage(ChatRole.User, turn.Question));
+            messages.Add(new ChatMessage(ChatRole.Assistant,
+                turn.CitedIncidentIds.Count > 0 ? $"{turn.Diagnosis} (sources: {string.Join(", ", turn.CitedIncidentIds)})" : turn.Diagnosis));
+        }
+
+        messages.Add(new ChatMessage(ChatRole.User, BuildUserMessage(question, retrieved)));
 
         IcmAnswer answer;
         UsageDetails? usage;
@@ -106,6 +119,37 @@ public sealed class IcmAssistant
 
         return validated;
     }
+
+    private async Task<IReadOnlyList<IcmSearchResult>> RetrieveAsync(
+        string question, IReadOnlyList<ConversationTurn> history, CancellationToken ct)
+    {
+        if (history.Count == 0 || _options.FollowUp == FollowUpRetrieval.CurrentOnly)
+        {
+            return await _retriever.SearchAsync(question, ct);
+        }
+
+        // A follow-up like "how was it fixed?" has no subject of its own: search it together with the previous question.
+        var withPrevious = history[^1].Question + " " + question;
+        if (_options.FollowUp == FollowUpRetrieval.Combined)
+        {
+            return await _retriever.SearchAsync(withPrevious, ct);
+        }
+
+        // Merge: the new question alone still competes, so a change of topic is not pulled back to the old one.
+        var current = _retriever.SearchAsync(question, ct);
+        var combined = _retriever.SearchAsync(withPrevious, ct);
+        return Merge(await current, await combined, _options.MaxIncidents);
+    }
+
+    /// <summary>Best relevance per incident across both searches, highest first, capped.</summary>
+    internal static IReadOnlyList<IcmSearchResult> Merge(
+        IReadOnlyList<IcmSearchResult> first, IReadOnlyList<IcmSearchResult> second, int maxIncidents) =>
+        first.Concat(second)
+            .GroupBy(r => r.IncidentId, StringComparer.OrdinalIgnoreCase)
+            .Select(g => g.MaxBy(r => r.Score ?? double.MinValue)!)
+            .OrderByDescending(r => r.Score ?? double.MinValue)
+            .Take(maxIncidents)
+            .ToList();
 
     private async Task<(IcmAnswer Answer, UsageDetails? Usage)> GetTypedAnswerAsync(List<ChatMessage> messages, CancellationToken ct)
     {
@@ -154,6 +198,7 @@ public sealed class IcmAssistant
         - Use only facts stated in the provided incidents. Do not use outside knowledge. Do not guess.
         - Cite only incident IDs that appear in the provided incidents, copied exactly (for example: incident-03).
         - Cite only incidents that actually support the diagnosis. Leave out provided incidents that are unrelated to the question.
+        - Earlier messages are the conversation so far: use them to understand the question, but cite only incidents provided in the latest message.
         - Always cite every provided incident you used for the diagnosis or the actions. An answer without citations is rejected.
         - If none of the provided incidents is relevant to the question, return an empty citations list.
         - Recommended actions must be actions that were taken in the cited incidents.

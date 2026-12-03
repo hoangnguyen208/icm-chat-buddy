@@ -25,13 +25,19 @@ public sealed class SystemUnderTest : IAsyncDisposable
         EmbeddingsConnection.Split(';').Select(p => p.Split('=', 2))
             .FirstOrDefault(p => p.Length == 2 && p[0].Equals("Model", StringComparison.OrdinalIgnoreCase))?[1] ?? "unknown";
 
-    public static async Task<SystemUnderTest> StartAsync(int expectedDocuments, bool waitForApi, CancellationToken ct)
+    /// <param name="apiEnvironment">Extra environment variables (configuration) for the API, e.g. a strategy to compare.</param>
+    public static async Task<SystemUnderTest> StartAsync(
+        int expectedDocuments, bool waitForApi, CancellationToken ct, IReadOnlyDictionary<string, string>? apiEnvironment = null)
     {
         var builder = await DistributedApplicationTestingBuilder.CreateAsync<Projects.IcmChatBuddy_AppHost>(ct);
         // One client asking 35 questions back to back is the point of an eval, not abuse: lift the per-client limit.
         builder.CreateResourceBuilder<ProjectResource>("IcmChatApi")
             .WithEnvironment("RateLimiting__PerClientBurst", "1000")
             .WithEnvironment("RateLimiting__PerClientPerMinute", "1000");
+        foreach (var (name, value) in apiEnvironment ?? new Dictionary<string, string>())
+        {
+            builder.CreateResourceBuilder<ProjectResource>("IcmChatApi").WithEnvironment(name, value);
+        }
         var app = await builder.BuildAsync(ct);
         await app.StartAsync(ct);
         await app.ResourceNotifications.WaitForResourceAsync("ingestionService", KnownResourceStates.Running, ct);

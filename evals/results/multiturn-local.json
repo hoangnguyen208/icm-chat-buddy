@@ -1,0 +1,281 @@
+{
+  "date": "2026-12-03",
+  "strategies": [
+    {
+      "strategy": "CurrentOnly",
+      "correct": 3,
+      "total": 8,
+      "wrongCitations": 1,
+      "followUps": [
+        {
+          "conversationId": "m01",
+          "category": null,
+          "answered": true,
+          "cited": [
+            "incident-15"
+          ],
+          "expected": [
+            "incident-03"
+          ],
+          "correct": false
+        },
+        {
+          "conversationId": "m02",
+          "category": null,
+          "answered": false,
+          "cited": [],
+          "expected": [
+            "incident-04"
+          ],
+          "correct": false
+        },
+        {
+          "conversationId": "m03",
+          "category": null,
+          "answered": false,
+          "cited": [],
+          "expected": [
+            "incident-15"
+          ],
+          "correct": false
+        },
+        {
+          "conversationId": "m04",
+          "category": null,
+          "answered": false,
+          "cited": [],
+          "expected": [
+            "incident-09"
+          ],
+          "correct": false
+        },
+        {
+          "conversationId": "m05",
+          "category": null,
+          "answered": true,
+          "cited": [
+            "incident-13"
+          ],
+          "expected": [
+            "incident-13"
+          ],
+          "correct": true
+        },
+        {
+          "conversationId": "m06",
+          "category": "topic_switch",
+          "answered": false,
+          "cited": [],
+          "expected": [
+            "incident-22"
+          ],
+          "correct": false
+        },
+        {
+          "conversationId": "m07",
+          "category": "off_topic_follow_up",
+          "answered": false,
+          "cited": [],
+          "expected": [],
+          "correct": true
+        },
+        {
+          "conversationId": "m08",
+          "category": "near_miss_follow_up",
+          "answered": false,
+          "cited": [],
+          "expected": [],
+          "correct": true
+        }
+      ]
+    },
+    {
+      "strategy": "Combined",
+      "correct": 6,
+      "total": 8,
+      "wrongCitations": 1,
+      "followUps": [
+        {
+          "conversationId": "m01",
+          "category": null,
+          "answered": true,
+          "cited": [
+            "incident-03"
+          ],
+          "expected": [
+            "incident-03"
+          ],
+          "correct": true
+        },
+        {
+          "conversationId": "m02",
+          "category": null,
+          "answered": true,
+          "cited": [
+            "incident-04"
+          ],
+          "expected": [
+            "incident-04"
+          ],
+          "correct": true
+        },
+        {
+          "conversationId": "m03",
+          "category": null,
+          "answered": true,
+          "cited": [
+            "incident-15"
+          ],
+          "expected": [
+            "incident-15"
+          ],
+          "correct": true
+        },
+        {
+          "conversationId": "m04",
+          "category": null,
+          "answered": true,
+          "cited": [
+            "incident-09"
+          ],
+          "expected": [
+            "incident-09"
+          ],
+          "correct": true
+        },
+        {
+          "conversationId": "m05",
+          "category": null,
+          "answered": false,
+          "cited": [],
+          "expected": [
+            "incident-13"
+          ],
+          "correct": false
+        },
+        {
+          "conversationId": "m06",
+          "category": "topic_switch",
+          "answered": true,
+          "cited": [
+            "incident-01"
+          ],
+          "expected": [
+            "incident-22"
+          ],
+          "correct": false
+        },
+        {
+          "conversationId": "m07",
+          "category": "off_topic_follow_up",
+          "answered": false,
+          "cited": [],
+          "expected": [],
+          "correct": true
+        },
+        {
+          "conversationId": "m08",
+          "category": "near_miss_follow_up",
+          "answered": false,
+          "cited": [],
+          "expected": [],
+          "correct": true
+        }
+      ]
+    },
+    {
+      "strategy": "Merge",
+      "correct": 7,
+      "total": 8,
+      "wrongCitations": 0,
+      "followUps": [
+        {
+          "conversationId": "m01",
+          "category": null,
+          "answered": true,
+          "cited": [
+            "incident-03"
+          ],
+          "expected": [
+            "incident-03"
+          ],
+          "correct": true
+        },
+        {
+          "conversationId": "m02",
+          "category": null,
+          "answered": true,
+          "cited": [
+            "incident-04"
+          ],
+          "expected": [
+            "incident-04"
+          ],
+          "correct": true
+        },
+        {
+          "conversationId": "m03",
+          "category": null,
+          "answered": true,
+          "cited": [
+            "incident-15"
+          ],
+          "expected": [
+            "incident-15"
+          ],
+          "correct": true
+        },
+        {
+          "conversationId": "m04",
+          "category": null,
+          "answered": true,
+          "cited": [
+            "incident-09"
+          ],
+          "expected": [
+            "incident-09"
+          ],
+          "correct": true
+        },
+        {
+          "conversationId": "m05",
+          "category": null,
+          "answered": false,
+          "cited": [],
+          "expected": [
+            "incident-13"
+          ],
+          "correct": false
+        },
+        {
+          "conversationId": "m06",
+          "category": "topic_switch",
+          "answered": true,
+          "cited": [
+            "incident-22"
+          ],
+          "expected": [
+            "incident-22"
+          ],
+          "correct": true
+        },
+        {
+          "conversationId": "m07",
+          "category": "off_topic_follow_up",
+          "answered": false,
+          "cited": [],
+          "expected": [],
+          "correct": true
+        },
+        {
+          "conversationId": "m08",
+          "category": "near_miss_follow_up",
+          "answered": false,
+          "cited": [],
+          "expected": [],
+          "correct": true
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "conversations": [
+    { "id": "m01", "turns": [
+      { "question": "During a big promotion our product pages throw 500s and time out, and the database is suddenly flooded with reads after a configuration change.", "expected": ["incident-03"] },
+      { "question": "What did they do to fix it?", "expected": ["incident-03"] } ] },
+    { "id": "m02", "turns": [
+      { "question": "Emails reach some users hours late while push and SMS notifications are on time. A new job was deployed recently.", "expected": ["incident-04"] },
+      { "question": "How do we stop that from happening again?", "expected": ["incident-04"] } ] },
+    { "id": "m03", "turns": [
+      { "question": "After a DNS change some customers cannot resolve our API hostname, and it depends on which ISP they use.", "expected": ["incident-15"] },
+      { "question": "Why did it only affect some of them?", "expected": ["incident-15"] } ] },
+    { "id": "m04", "turns": [
+      { "question": "Our internal background jobs get HTTP 429 from the gateway while a load test is running, but external customers are mostly fine.", "expected": ["incident-09"] },
+      { "question": "What was the root cause?", "expected": ["incident-09"] } ] },
+    { "id": "m05", "turns": [
+      { "question": "Our rollback deployed a far older release than intended, and an old bug that charged some customers twice came back.", "expected": ["incident-13"] },
+      { "question": "How should we do rollbacks instead?", "expected": ["incident-13"] } ] },
+    { "id": "m06", "category": "topic_switch", "turns": [
+      { "question": "Worker nodes use more and more memory over several hours until the orchestrator kills them, and jobs get slower before that.", "expected": ["incident-14"] },
+      { "question": "Different problem: browser apps get cross-origin errors calling our API after a security change, while server-to-server calls still work.", "expected": ["incident-22"] } ] },
+    { "id": "m07", "category": "off_topic_follow_up", "turns": [
+      { "question": "In one region customers cannot upload or download files and get generic 500 errors, starting right after we upgraded an internal backend service.", "expected": ["incident-07"] },
+      { "question": "What is the capital of Australia?", "expected": [] } ] },
+    { "id": "m08", "category": "near_miss_follow_up", "turns": [
+      { "question": "Our service keeps scaling out and back in every few minutes under normal load, and each scale event causes cold starts.", "expected": ["incident-21"] },
+      { "question": "Unrelated: our Kubernetes pods are stuck in CrashLoopBackOff after a node operating system upgrade.", "expected": [] } ] }
+  ]
+}

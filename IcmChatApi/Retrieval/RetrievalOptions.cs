@@ -1,5 +1,18 @@
 namespace IcmChatApi.Retrieval;
 
+/// <summary>Retrieval for a question asked after earlier turns of the same conversation.</summary>
+public enum FollowUpRetrieval
+{
+    /// <summary>Search the new question only ("how was it fixed?" has no subject).</summary>
+    CurrentOnly,
+
+    /// <summary>Search the previous question and the new one as one text (the old topic can leak into a new one).</summary>
+    Combined,
+
+    /// <summary>Search both, keep the best relevance per incident: the new question alone still competes.</summary>
+    Merge,
+}
+
 /// <summary>Retrieval tuning. Bound from the "Retrieval" configuration section; the store decides ScoreKind.</summary>
 public sealed record RetrievalOptions
 {
@@ -17,4 +30,7 @@ public sealed record RetrievalOptions
     public int ChunkCandidates { get; init; } = 15;
 
     public VectorScoreKind ScoreKind { get; init; } = VectorScoreKind.CosineDistance;
+
+    /// <summary>How a follow-up question is searched; chosen by measurement (evals/results/multiturn-*.md).</summary>
+    public FollowUpRetrieval FollowUp { get; init; } = FollowUpRetrieval.Merge;
 }

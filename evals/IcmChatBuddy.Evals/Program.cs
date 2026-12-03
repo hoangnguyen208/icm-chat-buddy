@@ -2,15 +2,16 @@
 //   dotnet run --project evals/IcmChatBuddy.Evals -- retrieval [label]   retrieval only, no LLM (~2 min)
 //   dotnet run --project evals/IcmChatBuddy.Evals -- answers [label]     full answers over HTTP (~10 min on CPU)
 //   dotnet run --project evals/IcmChatBuddy.Evals -- quality [label]     LLM-judged quality of answers-<label>.json
+//   dotnet run --project evals/IcmChatBuddy.Evals -- multiturn              follow-up retrieval strategies compared (golden-multiturn.json)
 //   dotnet run --project evals/IcmChatBuddy.Evals -- baseline <url|rescore> [label]  running pre-M1 API (or its saved responses) vs answers-local.json
 // Starts the AppHost (Docker), waits until every incident is indexed, and writes evals/results/<mode>-<label>.{json,md}.
 
 using IcmChatApi.Incidents;
 using IcmChatBuddy.Evals;
 
-if (args.Length == 0 || args[0] is not ("retrieval" or "answers" or "quality" or "baseline"))
+if (args.Length == 0 || args[0] is not ("retrieval" or "answers" or "quality" or "baseline" or "multiturn"))
 {
-    Console.Error.WriteLine("Usage: IcmChatBuddy.Evals <retrieval|answers|quality> [label] | baseline <url> [label]");
+    Console.Error.WriteLine("Usage: IcmChatBuddy.Evals <retrieval|answers|quality> [label] | baseline <url|rescore> [label] | multiturn");
     return 1;
 }
 
@@ -29,6 +30,13 @@ if (mode == "baseline")
     // "rescore" instead of a URL scores the saved responses again (scoring rules changed; no need to re-ask).
     var apiBase = args.Length > 1 && args[1] != "rescore" ? new Uri(args[1]) : null;
     await BaselineEval.RunAsync(apiBase, questions, args.Length > 2 ? args[2] : "baseline", ct);
+    return 0;
+}
+
+if (mode == "multiturn")
+{
+    // Starts its own system per strategy.
+    await MultiTurnEval.RunAsync(catalog.Count, ct);
     return 0;
 }
 

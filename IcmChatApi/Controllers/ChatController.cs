@@ -2,6 +2,7 @@
 using System.Runtime.CompilerServices;
 using System.Threading.Channels;
 using IcmChatApi.Answering;
+using IcmChatApi.Conversations;
 using IcmChatApi.Models;
 using IcmChatApi.RateLimiting;
 using Microsoft.AspNetCore.Mvc;
@@ -15,9 +16,12 @@ public sealed class ChatController : ControllerBase
     private readonly IcmAssistant _assistant;
     private readonly ILogger<ChatController> _logger;
     private readonly ChatRateLimitOptions _rateLimits;
+    private readonly IConversationStore _conversations;
 
-    public ChatController(IcmAssistant assistant, ILogger<ChatController> logger, ChatRateLimitOptions rateLimits)
+    public ChatController(
+        IcmAssistant assistant, ILogger<ChatController> logger, ChatRateLimitOptions rateLimits, IConversationStore conversations)
     {
+        _conversations = conversations;
         _assistant = assistant;
         _logger = logger;
         _rateLimits = rateLimits;
@@ -33,8 +37,7 @@ public sealed class ChatController : ControllerBase
     {
         try
         {
-            var answer = await _assistant.AskAsync(request.Query, cancellationToken);
-            return Ok(ChatAnswer.From(answer));
+            return Ok(await AnswerTurnAsync(request, cancellationToken));
         }
         catch (AnswerFormatException ex)
         {
@@ -75,14 +78,14 @@ public sealed class ChatController : ControllerBase
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status429TooManyRequests)]
     public IResult AskStream(ChatRequest request, CancellationToken cancellationToken) =>
-        TypedResults.ServerSentEvents(StreamAsync(request.Query, cancellationToken));
+        TypedResults.ServerSentEvents(StreamAsync(request, cancellationToken));
 
-    private async IAsyncEnumerable<SseItem<object>> StreamAsync(string query, [EnumeratorCancellation] CancellationToken ct)
+    private async IAsyncEnumerable<SseItem<object>> StreamAsync(ChatRequest request, [EnumeratorCancellation] CancellationToken ct)
     {
         // The assistant reports retrieval through a callback in the middle of AskAsync; a channel turns that into
         // a stream the response can enumerate while the model call is still running.
         var events = Channel.CreateUnbounded<SseItem<object>>(new UnboundedChannelOptions { SingleReader = true, SingleWriter = true });
-        var producer = ProduceAsync(query, events.Writer, ct);
+        var producer = ProduceAsync(request, events.Writer, ct);
 
         await foreach (var item in events.Reader.ReadAllAsync(ct))
         {
@@ -92,19 +95,19 @@ public sealed class ChatController : ControllerBase
         await producer;
     }
 
-    private async Task ProduceAsync(string query, ChannelWriter<SseItem<object>> events, CancellationToken ct)
+    private async Task ProduceAsync(ChatRequest request, ChannelWriter<SseItem<object>> events, CancellationToken ct)
     {
         try
         {
             // TryWrite: the channel is unbounded, so writes never wait and cannot fail while it is open.
-            var answer = await _assistant.AskAsync(query, ct, retrieved =>
+            var answer = await AnswerTurnAsync(request, ct, retrieved =>
             {
                 events.TryWrite(new SseItem<object>(
                     new RetrievedEvent(retrieved.Select(r => new RetrievedIncident(r.IncidentId, r.Title, r.Score)).ToList()),
                     "retrieved"));
                 return ValueTask.CompletedTask;
             });
-            events.TryWrite(new SseItem<object>(ChatAnswer.From(answer), "answer"));
+            events.TryWrite(new SseItem<object>(answer, "answer"));
         }
         catch (AnswerFormatException ex)
         {
@@ -131,6 +134,21 @@ public sealed class ChatController : ControllerBase
         {
             events.TryComplete();
         }
+    }
+
+    /// <summary>One conversation turn, shared by both endpoints: load history, answer, remember the turn.</summary>
+    private async Task<ChatAnswer> AnswerTurnAsync(
+        ChatRequest request, CancellationToken ct, Func<IReadOnlyList<IcmSearchResult>, ValueTask>? onRetrieved = null)
+    {
+        // An unknown or expired id simply starts over with no history, under the id the client sent.
+        var conversationId = request.ConversationId ?? Guid.NewGuid().ToString("N");
+        var history = request.ConversationId is null ? [] : await _conversations.GetAsync(conversationId, ct);
+
+        var answer = await _assistant.AskAsync(request.Query, ct, onRetrieved, history);
+
+        await _conversations.AppendAsync(conversationId,
+            new ConversationTurn(request.Query, answer.Diagnosis, answer.Citations.Select(c => c.IncidentId).ToList()), ct);
+        return ChatAnswer.From(answer, conversationId);
     }
 
     private static SseItem<object> Error(int status, string title, string detail) =>

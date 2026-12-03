@@ -198,6 +198,22 @@ How to run the evaluations: [`evals/README.md`](evals/README.md).
 
 ---
 
+### Follow-up questions
+
+A follow-up like "What did they do to fix it?" has no subject, so searching it alone finds nothing useful.
+Three retrieval strategies were compared on 8 two-turn conversations (`evals/golden-multiturn.json`: 5 follow-ups,
+a change of topic, an off-topic and a near-miss follow-up), scoring the second turn
+(`dotnet run --project evals/IcmChatBuddy.Evals -- multiturn`):
+
+| Strategy (`Retrieval:FollowUp`) | Follow-ups correct | Wrong citations |
+|---|---|---|
+| CurrentOnly: the new question alone | 3/8 | 1 |
+| Combined: previous + new question as one search | 6/8 | 1 (change of topic pulled back to the old one) |
+| **Merge** (default): both searches, best score per incident | **7/8** | **0** |
+
+A small set: the clear result is that follow-ups need context; Merge is chosen because it also handled the change
+of topic. Details: `evals/results/multiturn-local.md`.
+
 ## Configuration
 
 The `useAzure` flag (set automatically by the AppHost based on environment) determines which backend is used:
@@ -258,7 +274,8 @@ Send a natural-language query about an IT incident.
 
 | Field  | Type   | Description                           |
 |--------|--------|---------------------------------------|
-| query  | string | The incident-related question to ask  |
+| query  | string | The incident-related question to ask (3-2000 characters) |
+| conversationId | string? | Optional: the `conversationId` of an earlier answer, to ask a follow-up |
 
 **Response body:**
 
@@ -269,6 +286,7 @@ Send a natural-language query about an IT incident.
 | recommendedActions | string[] | Steps taken from the cited incidents                                        |
 | citations          | object[] | `incidentId`, `title`, `reason`, `relevance` — only incidents that were actually retrieved |
 | confidence         | string   | `None`, `Low`, `Medium` or `High`, computed from retrieval relevance        |
+| conversationId     | string   | Send it with the next question to continue the conversation (history kept 30 min idle, last 5 turns) |
 
 **Status codes** (errors are RFC 7807 ProblemDetails with a `traceId`, never exception details):
 - `200 OK` — Answer, or a refusal with `answered: false`

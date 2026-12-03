@@ -78,7 +78,7 @@ public class ConcurrencyLimitingChatClientTests
         using var answers = new MetricCollector<long>(factory, ChatMetrics.MeterName, ChatMetrics.AnswersInstrument);
         var assistant = new IcmAssistant(new BusyChatClient(),
             new FakeRetriever([new IcmSearchResult("incident-07", 0.6, "...", "File Storage")]), NullLogger<IcmAssistant>.Instance, metrics);
-        var controller = new ChatController(assistant, NullLogger<ChatController>.Instance, new ChatRateLimitOptions { BusyRetryAfterSeconds = 7 });
+        var controller = new ChatController(assistant, NullLogger<ChatController>.Instance, new ChatRateLimitOptions { BusyRetryAfterSeconds = 7 }, new InMemoryConversationStore());
         var services = new ServiceCollection().AddLogging().AddMvcCore().Services.BuildServiceProvider();
         controller.ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext { RequestServices = services } };
         controller.ProblemDetailsFactory = services.GetRequiredService<ProblemDetailsFactory>();

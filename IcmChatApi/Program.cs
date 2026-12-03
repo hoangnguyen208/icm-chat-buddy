@@ -1,5 +1,6 @@
 using System.Text.Json.Serialization;
 using IcmChatApi.Answering;
+using IcmChatApi.Conversations;
 using IcmChatApi.Extensions;
 using IcmChatApi.Incidents;
 using IcmChatApi.Models;
@@ -79,6 +80,7 @@ var retrievalOptions = (builder.Configuration.GetSection("Retrieval").Get<Retrie
 builder.Services.AddSingleton(retrievalOptions);
 builder.Services.AddSingleton<IIncidentRetriever, IncidentRetriever>();
 builder.Services.AddSingleton<ChatMetrics>();
+builder.Services.AddSingleton<IConversationStore, DistributedConversationStore>();
 builder.Services.AddSingleton<IcmAssistant>();
 
 var app = builder.Build();
