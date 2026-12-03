@@ -107,6 +107,7 @@ app.UseHttpsRedirection();
 app.UseAuthorization();
 
 // After the exception handler, before endpoints: rejected requests never reach the controller.
+app.UseForwardedClientAddress(); // before the limiter: it partitions by client IP
 app.UseRateLimiter();
 
 app.MapControllers();

@@ -1,4 +1,4 @@
-﻿using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.VectorData;
 
 var builder = DistributedApplication.CreateBuilder(args);
@@ -10,6 +10,7 @@ string vectorFunction = isDev ? DistanceFunction.CosineDistance : DistanceFuncti
 
 var cache = builder.AddRedis("cache").WithDbGate();
 
+IResourceBuilder<ProjectResource> api;
 if (isDev)
 {
     // Local models. Azure mode uses Foundry deployments instead and starts no Ollama container.
@@ -18,7 +19,7 @@ if (isDev)
     var vectorStore = builder.AddSqlite("vector-store");
     var chatModel = ollama.AddModel("chat", "llama3.2");
     
-    builder.AddProject<Projects.IcmChatApi>("IcmChatApi")
+    api = builder.AddProject<Projects.IcmChatApi>("IcmChatApi")
         .WithReference(chatModel)
         .WithReference(vectorStore)
         .WithReference(embeddings)
@@ -46,7 +47,7 @@ else
     var foundry = builder.AddAzureAIFoundry("foundry").AsExisting(existingFoundry, existingIcmBuddyChatRg);
     
     // Foundry serves both the chat model and the embedding model (deployments must exist; see README).
-    builder.AddProject<Projects.IcmChatApi>("IcmChatApi")
+    api = builder.AddProject<Projects.IcmChatApi>("IcmChatApi")
         .WithReference(foundry)
         .WithReference(cache)
         .WithReference(azureSearch)
@@ -63,6 +64,12 @@ else
         .WaitFor(foundry)
         .WaitFor(azureSearch);
 }
+
+// The chat UI: calls the API through service discovery; the only resource meant to be opened in a browser.
+builder.AddProject<Projects.IcmChatBuddy_Web>("web")
+    .WithReference(api)
+    .WaitFor(api)
+    .WithExternalHttpEndpoints();
 
 // builder.AddContainer("open-webui", "ghcr.io/open-webui/open-webui", "main")
 //     .WithHttpEndpoint(targetPort: 8080, name: "http")

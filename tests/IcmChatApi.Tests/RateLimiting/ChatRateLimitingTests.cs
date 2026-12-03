@@ -31,6 +31,7 @@ public class ChatRateLimitingTests
 
             return next(context);
         });
+        app.UseForwardedClientAddress();
         app.UseRateLimiter();
         app.MapPost("/api/chat", chat ?? (context => context.Response.WriteAsync("ok")));
         app.MapGet("/health", () => "ok");
@@ -60,6 +61,36 @@ public class ChatRateLimitingTests
         Assert.Equal("application/problem+json", rejected.Content.Headers.ContentType?.MediaType);
         var problem = await rejected.Content.ReadFromJsonAsync<ProblemDetails>(TestContext.Current.CancellationToken);
         Assert.Equal("Too many requests.", problem!.Title);
+    }
+
+    private static Task<HttpResponseMessage> PostForwardedAsync(HttpClient client, string ip, string forwardedFor)
+    {
+        var request = new HttpRequestMessage(HttpMethod.Post, "/api/chat");
+        request.Headers.Add(ClientHeader, ip);
+        request.Headers.Add("X-Forwarded-For", forwardedFor);
+        return client.SendAsync(request, TestContext.Current.CancellationToken);
+    }
+
+    [Fact]
+    public async Task Users_behind_the_local_web_ui_get_their_own_buckets()
+    {
+        await using var app = await StartAsync(new ChatRateLimitOptions { PerClientBurst = 1, PerClientPerMinute = 1 });
+        var client = app.GetTestClient();
+
+        Assert.Equal(HttpStatusCode.OK, (await PostForwardedAsync(client, "127.0.0.1", "203.0.113.1")).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await PostForwardedAsync(client, "127.0.0.1", "203.0.113.2")).StatusCode);
+        Assert.Equal(HttpStatusCode.TooManyRequests, (await PostForwardedAsync(client, "127.0.0.1", "203.0.113.1")).StatusCode);
+    }
+
+    [Fact]
+    public async Task Forwarded_address_from_an_unknown_caller_is_ignored()
+    {
+        await using var app = await StartAsync(new ChatRateLimitOptions { PerClientBurst = 1, PerClientPerMinute = 1 });
+        var client = app.GetTestClient();
+
+        Assert.Equal(HttpStatusCode.OK, (await PostForwardedAsync(client, "10.0.0.9", "203.0.113.1")).StatusCode);
+        // Spoofing a different address does not buy a fresh bucket.
+        Assert.Equal(HttpStatusCode.TooManyRequests, (await PostForwardedAsync(client, "10.0.0.9", "203.0.113.2")).StatusCode);
     }
 
     [Fact]

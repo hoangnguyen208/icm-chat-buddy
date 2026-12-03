@@ -11,6 +11,7 @@
     <ItemGroup>
       <ProjectReference Include="..\IcmChatApi\IcmChatApi.csproj" />
       <ProjectReference Include="..\IngestionService\IngestionService.csproj" />
+      <ProjectReference Include="..\IcmChatBuddy.Web\IcmChatBuddy.Web.csproj" />
     </ItemGroup>
 
     <ItemGroup>

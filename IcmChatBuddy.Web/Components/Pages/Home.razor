@@ -1,0 +1,222 @@
+@page "/"
+@using IcmChatBuddy.Web.Chat
+@implements IDisposable
+@inject ChatApiClient Api
+
+<PageTitle>ICM Buddy</PageTitle>
+
+<div class="chat">
+    <header class="chat-header">
+        <div>
+            <h1>ICM Buddy</h1>
+            <p class="subtitle">Diagnose an incident from past ICM incidents. Every answer cites its sources.</p>
+        </div>
+        <button class="btn-secondary" @onclick="NewConversation" disabled="@(_busy || _turns.Count == 0)">New conversation</button>
+    </header>
+
+    <main class="transcript">
+        @if (_turns.Count == 0)
+        {
+            <div class="empty">
+                <p>Describe the symptoms you see. For example:</p>
+                @foreach (var example in Examples)
+                {
+                    <button class="example" @onclick="() => AskAsync(example)" disabled="@_busy">@example</button>
+                }
+            </div>
+        }
+
+        @foreach (var turn in _turns)
+        {
+            <section class="turn">
+                <div class="question">@turn.Question</div>
+
+                <div class="evidence">
+                    @if (turn.Incidents is null)
+                    {
+                        @if (turn.Error is null)
+                        {
+                            <span class="pending">Searching incident history…</span>
+                        }
+                    }
+                    else if (turn.Incidents.Count == 0)
+                    {
+                        <span class="muted">No similar incidents found.</span>
+                    }
+                    else
+                    {
+                        <span class="label">Similar incidents</span>
+                        @foreach (var incident in turn.Incidents)
+                        {
+                            <span class="chip" title="Relevance @Format(incident.Relevance)">
+                                <b>@incident.IncidentId</b> @incident.Title
+                            </span>
+                        }
+                    }
+                </div>
+
+                @if (turn.Error is not null)
+                {
+                    <div class="card error">@turn.Error</div>
+                }
+                else if (turn.Answer is null)
+                {
+                    @if (turn.Incidents is { Count: > 0 })
+                    {
+                        <div class="card pending">Writing the answer…</div>
+                    }
+                }
+                else if (!turn.Answer.Answered)
+                {
+                    <div class="card refusal">
+                        <b>Not enough data in ICM history.</b>
+                        @if (turn.Incidents is { Count: > 0 })
+                        {
+                            <text>Similar incidents were found, but none supported an answer to this exact question. Try adding details, such as symptoms, errors or recent changes.</text>
+                        }
+                        else
+                        {
+                            <text>No past incident matches this question well enough to answer it from evidence.</text>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <article class="card answer">
+                        <div class="answer-head">
+                            <h2>Diagnosis</h2>
+                            <span class="confidence @turn.Answer.Confidence.ToLowerInvariant()">@turn.Answer.Confidence confidence</span>
+                        </div>
+                        <p>@turn.Answer.Diagnosis</p>
+
+                        @if (turn.Answer.RecommendedActions.Count > 0)
+                        {
+                            <h2>Recommended actions</h2>
+                            <ol>
+                                @foreach (var action in turn.Answer.RecommendedActions)
+                                {
+                                    <li>@action</li>
+                                }
+                            </ol>
+                        }
+
+                        <h2>Sources</h2>
+                        <ul class="sources">
+                            @foreach (var citation in turn.Answer.Citations)
+                            {
+                                <li>
+                                    <b>@citation.IncidentId</b> @citation.Title
+                                    <span class="muted">· relevance @Format(citation.Relevance)</span>
+                                    <div class="reason">@citation.Reason</div>
+                                </li>
+                            }
+                        </ul>
+                    </article>
+                }
+            </section>
+        }
+    </main>
+
+    <form class="composer" @onsubmit="SubmitAsync">
+        <textarea @bind="_input" @bind:event="oninput" rows="2" maxlength="2000" disabled="@_busy"
+                  placeholder="@(_conversationId is null ? "Describe the incident…" : "Ask a follow-up…")"></textarea>
+        <button type="submit" class="btn-primary" disabled="@(_busy || _input.Trim().Length < 3)">Ask</button>
+    </form>
+</div>
+
+@code {
+    // Each one was answered with the expected incident in a live run (streaming check, multi-turn eval m01/m02).
+    private static readonly string[] Examples =
+    [
+        "In one region customers cannot upload or download files and get generic 500 errors after we upgraded an internal service.",
+        "During a big promotion our product pages throw 500s and time out, and the database is suddenly flooded with reads after a configuration change.",
+        "Emails reach some users hours late while push and SMS notifications are on time. A new job was deployed recently.",
+    ];
+
+    private sealed class Turn(string question)
+    {
+        public string Question { get; } = question;
+        public IReadOnlyList<RetrievedIncident>? Incidents { get; set; }
+        public ChatAnswer? Answer { get; set; }
+        public string? Error { get; set; }
+    }
+
+    private readonly List<Turn> _turns = [];
+    private readonly CancellationTokenSource _disposed = new();
+    private string _input = "";
+    private string? _conversationId;
+    private bool _busy;
+
+    [CascadingParameter(Name = "ClientIp")]
+    private string? ClientIp { get; set; }
+
+    private Task SubmitAsync() => AskAsync(_input);
+
+    private async Task AskAsync(string question)
+    {
+        question = question.Trim();
+        if (_busy || question.Length < 3)
+        {
+            return;
+        }
+
+        var turn = new Turn(question);
+        _turns.Add(turn);
+        _input = "";
+        _busy = true;
+        StateHasChanged();
+
+        try
+        {
+            await foreach (var e in Api.AskAsync(question, _conversationId, ClientIp, _disposed.Token))
+            {
+                switch (e)
+                {
+                    case Retrieved r:
+                        turn.Incidents = r.Incidents;
+                        break;
+                    case Answer a:
+                        turn.Answer = a.Value;
+                        _conversationId = a.Value.ConversationId; // the next question is a follow-up
+                        break;
+                    case Failed f:
+                        turn.Error = f.Message;
+                        break;
+                }
+
+                StateHasChanged(); // render each stage as it arrives: evidence first, then the answer
+            }
+
+            if (turn.Answer is null && turn.Error is null)
+            {
+                turn.Error = "The answer was interrupted. Please try again.";
+            }
+        }
+        catch (OperationCanceledException) when (_disposed.IsCancellationRequested)
+        {
+            // The user left the page.
+        }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or System.Text.Json.JsonException)
+        {
+            turn.Error = "The assistant is unavailable right now. Please try again.";
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private void NewConversation()
+    {
+        _turns.Clear();
+        _conversationId = null;
+    }
+
+    private static string Format(double? relevance) => relevance is { } r ? r.ToString("0.00") : "n/a";
+
+    public void Dispose()
+    {
+        _disposed.Cancel();
+        _disposed.Dispose();
+    }
+}

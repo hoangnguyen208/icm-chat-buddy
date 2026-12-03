@@ -8,6 +8,7 @@ Built with [.NET Aspire](https://learn.microsoft.com/en-us/dotnet/aspire/), it i
 
 ## Features
 
+- **Chat UI** — Blazor web app: the matching incidents appear in ~0.1 s, then the validated answer with its sources; follow-up questions keep the conversation.
 - **RAG-powered chat** — Answers incident-related questions by semantically searching a knowledge base of past incidents and having an LLM synthesize structured responses (diagnosis, recommended actions, and related incidents).
 - **Dual-mode architecture** — Runs fully locally with [Ollama](https://ollama.com/) + SQLite for development, or on Azure (AI Foundry + Azure AI Search) for production.
 - **Smart ingestion pipeline** — Processes Markdown incident reports through semantic similarity chunking, embedding generation, and incremental vector store writes.
@@ -93,8 +94,14 @@ Aspire will automatically:
 - Start a **SQLite** vector store
 - Launch the **IngestionService** which processes the 25 incident Markdown files into vector embeddings
 - Launch the **IcmChatApi** once all dependencies are ready
+- Launch the **web** chat UI once the API is ready
 
-### 3. Access the API
+### 3. Open the chat UI
+
+Open the `web` resource from the Aspire dashboard (locally `https://localhost:7221`). Click an example question or
+describe an incident; ask a follow-up ("What did they do to fix it?") in the same conversation, or start a new one.
+
+### 4. Access the API
 
 Once running, you can:
 
@@ -102,7 +109,7 @@ Once running, you can:
 - **Health check**: `https://localhost:<port>/health`
 - **Liveness check**: `https://localhost:<port>/alive`
 
-### 4. Send a chat query
+### 5. Send a chat query
 
 ```bash
 curl -X POST https://localhost:<port>/api/chat \
@@ -114,12 +121,16 @@ curl -X POST https://localhost:<port>/api/chat \
 
 ```json
 {
-  "message": "Diagnosis:\n- The outage was caused by a certificate rotation where...\n\nRecommended actions:\n- Restore the old certificate temporarily...\n\nRelated incidents:\n- incident-02: Authentication Outage After Certificate Rotation...",
-  "status": "Success"
+  "answered": true,
+  "diagnosis": "The old certificate was temporarily restored, and the legacy validation service was migrated to use the shared key-discovery endpoint.",
+  "recommendedActions": ["Temporarily restore the old certificate", "Migrate the legacy validation service to the shared key-discovery endpoint"],
+  "citations": [{ "incidentId": "incident-02", "title": "Authentication Outage After Certificate Rotation", "reason": "...", "relevance": 0.72 }],
+  "confidence": "High",
+  "conversationId": "3f2a..."
 }
 ```
 
-### 5. Run with Docker (API only)
+### 6. Run with Docker (API only)
 
 ```bash
 docker build -f IcmChatApi/Dockerfile -t icmchatapi .
@@ -152,6 +163,7 @@ IcmChatBuddy/
 │   ├── Dockerfile
 │   └── IcmChatApi.csproj
 │
+├── IcmChatBuddy.Web/              # Blazor chat UI (streams from /api/chat/stream)
 ├── IngestionService/              # Background ingestion worker
 │   ├── Program.cs
 │   ├── Worker.cs                  # Reads .md files, chunks, embeds, writes

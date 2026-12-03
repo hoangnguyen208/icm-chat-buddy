@@ -32,6 +32,7 @@
 
     <ItemGroup>
         <ProjectReference Include="..\..\IcmChatApi\IcmChatApi.csproj" />
+        <ProjectReference Include="..\..\IcmChatBuddy.Web\IcmChatBuddy.Web.csproj" />
     </ItemGroup>
 
 </Project>
