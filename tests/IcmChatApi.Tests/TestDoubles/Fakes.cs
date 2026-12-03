@@ -1,6 +1,9 @@
 using IcmChatApi.Models;
 using IcmChatApi.Retrieval;
+using IcmChatApi.Telemetry;
 using Microsoft.Extensions.AI;
+using Microsoft.Extensions.DependencyInjection;
+using System.Diagnostics.Metrics;
 using Microsoft.Extensions.Logging;
 
 namespace IcmChatApi.Tests.TestDoubles;
@@ -54,4 +57,14 @@ internal sealed class CapturingLogger<T> : ILogger<T>
 
     public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter) =>
         Entries.Add((logLevel, formatter(state, exception), exception));
+}
+
+/// <summary>Real ChatMetrics on a private meter factory; pair with MetricCollector to assert what was recorded.</summary>
+internal static class TestMetrics
+{
+    public static (ChatMetrics Metrics, IMeterFactory Factory) Create()
+    {
+        var factory = new ServiceCollection().AddMetrics().BuildServiceProvider().GetRequiredService<IMeterFactory>();
+        return (new ChatMetrics(factory), factory);
+    }
 }

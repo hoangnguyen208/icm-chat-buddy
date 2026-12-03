@@ -17,7 +17,7 @@ public class IcmAssistantTests
         """{"diagnosis":"TLS mismatch after the metadata service upgrade.","recommendedActions":["Roll back the deployment."],"citations":[{"incidentId":"incident-07","reason":"Same symptoms."}]}""";
 
     private static IcmAssistant CreateAssistant(FakeChatClient chat, params IcmSearchResult[] retrieved) =>
-        new(chat, new FakeRetriever(retrieved), NullLogger<IcmAssistant>.Instance);
+        new(chat, new FakeRetriever(retrieved), NullLogger<IcmAssistant>.Instance, TestMetrics.Create().Metrics);
 
     [Fact]
     public async Task Nothing_retrieved_refuses_without_calling_the_model()
@@ -97,7 +97,7 @@ public class IcmAssistantTests
     {
         using var cts = new CancellationTokenSource();
         await cts.CancelAsync();
-        var assistant = new IcmAssistant(new FakeChatClient(ValidJson), new CancelAwareRetriever(), NullLogger<IcmAssistant>.Instance);
+        var assistant = new IcmAssistant(new FakeChatClient(ValidJson), new CancelAwareRetriever(), NullLogger<IcmAssistant>.Instance, TestMetrics.Create().Metrics);
 
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => assistant.AskAsync("q", cts.Token));
     }
@@ -119,7 +119,7 @@ public class IcmAssistantTests
         var chat = new FakeChatClient("""{"diagnosis":"TLS mismatch.","recommendedActions":["Roll back."],"citations":[]}""");
         var logger = new CapturingLogger<IcmAssistant>();
 
-        var result = await new IcmAssistant(chat, new FakeRetriever([Incident07]), logger)
+        var result = await new IcmAssistant(chat, new FakeRetriever([Incident07]), logger, TestMetrics.Create().Metrics)
             .AskAsync("Why could customers not upload files?", CancellationToken.None);
 
         Assert.False(result.Answered);

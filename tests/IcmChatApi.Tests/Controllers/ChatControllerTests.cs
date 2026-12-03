@@ -22,7 +22,7 @@ public class ChatControllerTests
     private static ChatController CreateController(
         FakeChatClient chat, IcmSearchResult[] retrieved, ILogger<ChatController>? logger = null)
     {
-        var assistant = new IcmAssistant(chat, new FakeRetriever(retrieved), NullLogger<IcmAssistant>.Instance);
+        var assistant = new IcmAssistant(chat, new FakeRetriever(retrieved), NullLogger<IcmAssistant>.Instance, TestMetrics.Create().Metrics);
         var controller = new ChatController(assistant, logger ?? NullLogger<ChatController>.Instance);
 
         // Problem() needs a ProblemDetailsFactory from DI, as it has in the real app.
@@ -84,7 +84,7 @@ public class ChatControllerTests
     {
         using var cts = new CancellationTokenSource();
         await cts.CancelAsync();
-        var assistant = new IcmAssistant(new FakeChatClient(ValidJson), new CancelAwareRetriever(), NullLogger<IcmAssistant>.Instance);
+        var assistant = new IcmAssistant(new FakeChatClient(ValidJson), new CancelAwareRetriever(), NullLogger<IcmAssistant>.Instance, TestMetrics.Create().Metrics);
         var controller = new ChatController(assistant, NullLogger<ChatController>.Instance);
 
         var result = await controller.Ask(Request(), cts.Token);

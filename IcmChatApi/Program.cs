@@ -4,6 +4,7 @@ using IcmChatApi.Extensions;
 using IcmChatApi.Incidents;
 using IcmChatApi.Models;
 using IcmChatApi.Retrieval;
+using IcmChatApi.Telemetry;
 using Microsoft.Extensions.AI;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -36,7 +37,7 @@ if (!useAzure)
         })
         .AddChatClient()
         .UseFunctionInvocation()
-        .UseDistributedCache()
+        .UseMeteredDistributedCache()
         .UseOpenTelemetry(configure: c => c.EnableSensitiveData = builder.Environment.IsDevelopment());
 }
 else
@@ -53,7 +54,7 @@ else
     builder.AddAzureChatCompletionsClient("foundry")
         .AddChatClient("gpt-5.2-chat")
         .UseFunctionInvocation()
-        .UseDistributedCache()
+        .UseMeteredDistributedCache()
         .UseOpenTelemetry(configure: c => c.EnableSensitiveData = builder.Environment.IsDevelopment());
 }
 
@@ -69,6 +70,7 @@ var retrievalOptions = (builder.Configuration.GetSection("Retrieval").Get<Retrie
     with { ScoreKind = scoreKind };
 builder.Services.AddSingleton(retrievalOptions);
 builder.Services.AddSingleton<IIncidentRetriever, IncidentRetriever>();
+builder.Services.AddSingleton<ChatMetrics>();
 builder.Services.AddSingleton<IcmAssistant>();
 
 var app = builder.Build();

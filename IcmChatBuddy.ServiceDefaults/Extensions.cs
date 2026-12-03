@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Builder;
+﻿using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
@@ -44,6 +44,9 @@ public static class Extensions
         return builder;
     }
 
+    /// <summary>ActivitySource and Meter name used by Microsoft.Extensions.AI's UseOpenTelemetry().</summary>
+    private const string GenAiTelemetrySource = "Experimental.Microsoft.Extensions.AI";
+
     public static TBuilder ConfigureOpenTelemetry<TBuilder>(this TBuilder builder)
         where TBuilder : IHostApplicationBuilder
     {
@@ -58,11 +61,16 @@ public static class Extensions
             {
                 metrics.AddAspNetCoreInstrumentation()
                     .AddHttpClientInstrumentation()
-                    .AddRuntimeInstrumentation();
+                    .AddRuntimeInstrumentation()
+                    // gen_ai.client.token.usage and gen_ai.client.operation.duration from Microsoft.Extensions.AI's
+                    // UseOpenTelemetry(), plus the app's own meters (IcmChatBuddy.Chat).
+                    .AddMeter(GenAiTelemetrySource, "IcmChatBuddy.*");
             })
             .WithTracing(tracing =>
             {
                 tracing.AddSource(builder.Environment.ApplicationName)
+                    // Registered explicitly: the Ollama integration's own telemetry is disabled to avoid duplicate spans.
+                    .AddSource(GenAiTelemetrySource)
                     .AddAspNetCoreInstrumentation(tracing =>
                         // Exclude health check requests from tracing
                         tracing.Filter = context =>

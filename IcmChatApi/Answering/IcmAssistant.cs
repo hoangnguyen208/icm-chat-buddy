@@ -1,6 +1,7 @@
 using System.Text;
 using IcmChatApi.Models;
 using IcmChatApi.Retrieval;
+using IcmChatApi.Telemetry;
 using Microsoft.Extensions.AI;
 
 namespace IcmChatApi.Answering;
@@ -20,15 +21,17 @@ public sealed class IcmAssistant
     private readonly IChatClient _chatClient;
     private readonly IIncidentRetriever _retriever;
     private readonly ILogger<IcmAssistant> _logger;
+    private readonly ChatMetrics _metrics;
 
     // Temperature 0: same question + same context => same answer. Needed for repeatable evals (M2) and caching.
     private static readonly ChatOptions Options = new() { Temperature = 0 };
 
-    public IcmAssistant(IChatClient chatClient, IIncidentRetriever retriever, ILogger<IcmAssistant> logger)
+    public IcmAssistant(IChatClient chatClient, IIncidentRetriever retriever, ILogger<IcmAssistant> logger, ChatMetrics metrics)
     {
         _chatClient = chatClient;
         _retriever = retriever;
         _logger = logger;
+        _metrics = metrics;
     }
 
     public async Task<ValidatedAnswer> AskAsync(string question, CancellationToken ct)
@@ -37,9 +40,11 @@ public sealed class IcmAssistant
 
         // 1. Retrieve in code (not via a tool call): we must see the evidence before deciding to answer.
         var retrieved = await _retriever.SearchAsync(question, ct);
+        _metrics.RecordRetrievedIncidents(retrieved.Count);
         if (retrieved.Count == 0)
         {
             _logger.LogInformation("No relevant incidents retrieved; refusing without calling the model");
+            _metrics.RecordAnswer(AnswerOutcome.RefusedNothingRetrieved);
             return AnswerValidator.Refusal();
         }
 
@@ -50,7 +55,17 @@ public sealed class IcmAssistant
             new(ChatRole.User, BuildUserMessage(question, retrieved)),
         ];
 
-        var answer = await GetTypedAnswerAsync(messages, ct);
+        IcmAnswer answer;
+        UsageDetails? usage;
+        try
+        {
+            (answer, usage) = await GetTypedAnswerAsync(messages, ct);
+        }
+        catch (AnswerFormatException)
+        {
+            _metrics.RecordAnswer(AnswerOutcome.InvalidModelOutput);
+            throw;
+        }
 
         // 3. The model's output is untrusted: keep only citations of incidents we actually retrieved.
         var validated = AnswerValidator.Validate(answer, retrieved);
@@ -69,21 +84,24 @@ public sealed class IcmAssistant
                 retrieved.Count, retrieved.Select(r => r.IncidentId));
         }
 
+        _metrics.RecordAnswer(validated.Answered ? AnswerOutcome.Answered : AnswerOutcome.RefusedNoValidCitation);
+
+        // Token counts as reported by the provider; a cached response reports the usage of the original call.
         _logger.LogInformation(
-            "Answered: {Answered}, citations: {CitationCount}, confidence: {Confidence}",
-            validated.Answered, validated.Citations.Count, validated.Confidence);
+            "Answered: {Answered}, citations: {CitationCount}, confidence: {Confidence}, input tokens: {InputTokens}, output tokens: {OutputTokens}",
+            validated.Answered, validated.Citations.Count, validated.Confidence, usage?.InputTokenCount, usage?.OutputTokenCount);
 
         return validated;
     }
 
-    private async Task<IcmAnswer> GetTypedAnswerAsync(List<ChatMessage> messages, CancellationToken ct)
+    private async Task<(IcmAnswer Answer, UsageDetails? Usage)> GetTypedAnswerAsync(List<ChatMessage> messages, CancellationToken ct)
     {
         for (var attempt = 1; attempt <= MaxAttempts; attempt++)
         {
             var response = await _chatClient.GetResponseAsync<IcmAnswer>(messages, Options, cancellationToken: ct);
             if (response.TryGetResult(out var answer) && answer is not null)
             {
-                return answer;
+                return (answer, response.Usage);
             }
 
             _logger.LogWarning("Model output is not a valid IcmAnswer (attempt {Attempt}/{MaxAttempts}): {Output}",
