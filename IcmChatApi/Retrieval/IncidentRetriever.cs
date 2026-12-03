@@ -10,36 +10,28 @@ namespace IcmChatApi.Retrieval;
 /// </summary>
 public sealed class IncidentRetriever : IIncidentRetriever
 {
-    // Provisional: relevant incidents seen so far had relevance 0.49-0.56, irrelevant ones < 0.38.
-    // To be calibrated in M2 against the golden dataset.
-    private const double MinRelevance = 0.40;
-    private const int MaxIncidents = 5;
-
-    // Fetch more chunks than incidents we return: one incident can own several chunks.
-    private const int ChunkCandidates = 15;
-
     private readonly VectorStoreCollection<string, IcmChunk> _icmCollection;
     private readonly IncidentCatalog _incidentCatalog;
     private readonly ILogger<IncidentRetriever> _logger;
-    private readonly VectorScoreKind _scoreKind;
+    private readonly RetrievalOptions _options;
 
     public IncidentRetriever(
         VectorStoreCollection<string, IcmChunk> icmCollection,
         IncidentCatalog incidentCatalog,
         ILogger<IncidentRetriever> logger,
-        VectorScoreKind scoreKind)
+        RetrievalOptions options)
     {
         _icmCollection = icmCollection;
         _incidentCatalog = incidentCatalog;
         _logger = logger;
-        _scoreKind = scoreKind;
+        _options = options;
     }
 
     public async Task<IReadOnlyList<IcmSearchResult>> SearchAsync(string query, CancellationToken ct)
     {
         // 1. Collect all chunk hits first: grouping needs to see every chunk of an incident at once.
-        var hits = new List<ChunkHit>(ChunkCandidates);
-        await foreach (var res in _icmCollection.SearchAsync(query, top: ChunkCandidates, cancellationToken: ct))
+        var hits = new List<ChunkHit>(_options.ChunkCandidates);
+        await foreach (var res in _icmCollection.SearchAsync(query, top: _options.ChunkCandidates, cancellationToken: ct))
         {
             if (res.Score is not { } score)
             {
@@ -50,11 +42,11 @@ public sealed class IncidentRetriever : IIncidentRetriever
             var incidentId = Path.GetFileNameWithoutExtension(res.Record.DocumentId);
 
             // Each store scores on its own scale; convert to cosine similarity so the threshold means the same everywhere.
-            hits.Add(new ChunkHit(incidentId, res.Record.Content, Relevance.FromScore(score, _scoreKind)));
+            hits.Add(new ChunkHit(incidentId, res.Record.Content, Relevance.FromScore(score, _options.ScoreKind)));
         }
 
         // 2. Group once: threshold, merge chunks per incident, rank, cap.
-        var incidents = IncidentGrouping.Group(hits, MinRelevance, MaxIncidents);
+        var incidents = IncidentGrouping.Group(hits, _options.MinRelevance, _options.MaxIncidents);
 
         // 3. Attach titles per incident (not per chunk).
         var results = new IcmSearchResult[incidents.Count];
@@ -71,7 +63,7 @@ public sealed class IncidentRetriever : IIncidentRetriever
 
         _logger.LogInformation(
             "Retrieved {IncidentCount} incidents from {ChunkCount} chunks (min relevance {MinRelevance})",
-            results.Length, hits.Count, MinRelevance);
+            results.Length, hits.Count, _options.MinRelevance);
 
         return results;
     }

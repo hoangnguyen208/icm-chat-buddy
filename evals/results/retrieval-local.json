@@ -1,0 +1,896 @@
+{
+  "label": "local",
+  "date": "2026-12-03",
+  "embeddingModel": "all-minilm",
+  "chunkCandidates": 15,
+  "currentThreshold": 0.425,
+  "summary": {
+    "answerable": 25,
+    "negatives": 10,
+    "hitAt1": 1,
+    "hitAt3": 1,
+    "hitAt5": 1,
+    "mrr": 1,
+    "sweep": [
+      {
+        "threshold": 0.3,
+        "answerableKept": 25,
+        "answerableRefused": 0,
+        "negativesRefused": 4,
+        "balancedAccuracy": 0.7
+      },
+      {
+        "threshold": 0.325,
+        "answerableKept": 25,
+        "answerableRefused": 0,
+        "negativesRefused": 4,
+        "balancedAccuracy": 0.7
+      },
+      {
+        "threshold": 0.35,
+        "answerableKept": 25,
+        "answerableRefused": 0,
+        "negativesRefused": 7,
+        "balancedAccuracy": 0.85
+      },
+      {
+        "threshold": 0.375,
+        "answerableKept": 25,
+        "answerableRefused": 0,
+        "negativesRefused": 10,
+        "balancedAccuracy": 1
+      },
+      {
+        "threshold": 0.4,
+        "answerableKept": 25,
+        "answerableRefused": 0,
+        "negativesRefused": 10,
+        "balancedAccuracy": 1
+      },
+      {
+        "threshold": 0.425,
+        "answerableKept": 25,
+        "answerableRefused": 0,
+        "negativesRefused": 10,
+        "balancedAccuracy": 1
+      },
+      {
+        "threshold": 0.45,
+        "answerableKept": 25,
+        "answerableRefused": 0,
+        "negativesRefused": 10,
+        "balancedAccuracy": 1
+      },
+      {
+        "threshold": 0.475,
+        "answerableKept": 23,
+        "answerableRefused": 2,
+        "negativesRefused": 10,
+        "balancedAccuracy": 0.96
+      },
+      {
+        "threshold": 0.5,
+        "answerableKept": 23,
+        "answerableRefused": 2,
+        "negativesRefused": 10,
+        "balancedAccuracy": 0.96
+      },
+      {
+        "threshold": 0.525,
+        "answerableKept": 21,
+        "answerableRefused": 4,
+        "negativesRefused": 10,
+        "balancedAccuracy": 0.9199999999999999
+      },
+      {
+        "threshold": 0.55,
+        "answerableKept": 20,
+        "answerableRefused": 5,
+        "negativesRefused": 10,
+        "balancedAccuracy": 0.9
+      },
+      {
+        "threshold": 0.575,
+        "answerableKept": 18,
+        "answerableRefused": 7,
+        "negativesRefused": 10,
+        "balancedAccuracy": 0.86
+      },
+      {
+        "threshold": 0.6,
+        "answerableKept": 17,
+        "answerableRefused": 8,
+        "negativesRefused": 10,
+        "balancedAccuracy": 0.8400000000000001
+      }
+    ],
+    "recommendedThreshold": 0.425
+  },
+  "questions": [
+    {
+      "id": "a01",
+      "category": "answerable",
+      "expected": [
+        "incident-01"
+      ],
+      "rank": 1,
+      "expectedRelevance": 0.599,
+      "top": [
+        {
+          "incidentId": "incident-01",
+          "relevance": 0.599
+        },
+        {
+          "incidentId": "incident-15",
+          "relevance": 0.384
+        },
+        {
+          "incidentId": "incident-09",
+          "relevance": 0.38
+        }
+      ]
+    },
+    {
+      "id": "a02",
+      "category": "answerable",
+      "expected": [
+        "incident-02"
+      ],
+      "rank": 1,
+      "expectedRelevance": 0.708,
+      "top": [
+        {
+          "incidentId": "incident-02",
+          "relevance": 0.708
+        },
+        {
+          "incidentId": "incident-22",
+          "relevance": 0.258
+        },
+        {
+          "incidentId": "incident-20",
+          "relevance": 0.254
+        }
+      ]
+    },
+    {
+      "id": "a03",
+      "category": "answerable",
+      "expected": [
+        "incident-03"
+      ],
+      "rank": 1,
+      "expectedRelevance": 0.601,
+      "top": [
+        {
+          "incidentId": "incident-03",
+          "relevance": 0.601
+        },
+        {
+          "incidentId": "incident-05",
+          "relevance": 0.401
+        },
+        {
+          "incidentId": "incident-16",
+          "relevance": 0.401
+        }
+      ]
+    },
+    {
+      "id": "a04",
+      "category": "answerable",
+      "expected": [
+        "incident-04"
+      ],
+      "rank": 1,
+      "expectedRelevance": 0.648,
+      "top": [
+        {
+          "incidentId": "incident-04",
+          "relevance": 0.648
+        },
+        {
+          "incidentId": "incident-23",
+          "relevance": 0.398
+        },
+        {
+          "incidentId": "incident-12",
+          "relevance": 0.307
+        }
+      ]
+    },
+    {
+      "id": "a05",
+      "category": "answerable",
+      "expected": [
+        "incident-05"
+      ],
+      "rank": 1,
+      "expectedRelevance": 0.681,
+      "top": [
+        {
+          "incidentId": "incident-05",
+          "relevance": 0.681
+        },
+        {
+          "incidentId": "incident-01",
+          "relevance": 0.401
+        },
+        {
+          "incidentId": "incident-10",
+          "relevance": 0.336
+        }
+      ]
+    },
+    {
+      "id": "a06",
+      "category": "answerable",
+      "expected": [
+        "incident-06"
+      ],
+      "rank": 1,
+      "expectedRelevance": 0.453,
+      "top": [
+        {
+          "incidentId": "incident-06",
+          "relevance": 0.453
+        },
+        {
+          "incidentId": "incident-19",
+          "relevance": 0.336
+        },
+        {
+          "incidentId": "incident-25",
+          "relevance": 0.291
+        }
+      ]
+    },
+    {
+      "id": "a07",
+      "category": "answerable",
+      "expected": [
+        "incident-07"
+      ],
+      "rank": 1,
+      "expectedRelevance": 0.634,
+      "top": [
+        {
+          "incidentId": "incident-07",
+          "relevance": 0.634
+        },
+        {
+          "incidentId": "incident-11",
+          "relevance": 0.44
+        },
+        {
+          "incidentId": "incident-20",
+          "relevance": 0.403
+        }
+      ]
+    },
+    {
+      "id": "a08",
+      "category": "answerable",
+      "expected": [
+        "incident-08"
+      ],
+      "rank": 1,
+      "expectedRelevance": 0.739,
+      "top": [
+        {
+          "incidentId": "incident-08",
+          "relevance": 0.739
+        },
+        {
+          "incidentId": "incident-07",
+          "relevance": 0.297
+        },
+        {
+          "incidentId": "incident-11",
+          "relevance": 0.296
+        }
+      ]
+    },
+    {
+      "id": "a09",
+      "category": "answerable",
+      "expected": [
+        "incident-09"
+      ],
+      "rank": 1,
+      "expectedRelevance": 0.603,
+      "top": [
+        {
+          "incidentId": "incident-09",
+          "relevance": 0.603
+        },
+        {
+          "incidentId": "incident-01",
+          "relevance": 0.419
+        },
+        {
+          "incidentId": "incident-03",
+          "relevance": 0.379
+        }
+      ]
+    },
+    {
+      "id": "a10",
+      "category": "answerable",
+      "expected": [
+        "incident-10"
+      ],
+      "rank": 1,
+      "expectedRelevance": 0.655,
+      "top": [
+        {
+          "incidentId": "incident-10",
+          "relevance": 0.655
+        },
+        {
+          "incidentId": "incident-08",
+          "relevance": 0.375
+        },
+        {
+          "incidentId": "incident-20",
+          "relevance": 0.374
+        }
+      ]
+    },
+    {
+      "id": "a11",
+      "category": "answerable",
+      "expected": [
+        "incident-11"
+      ],
+      "rank": 1,
+      "expectedRelevance": 0.702,
+      "top": [
+        {
+          "incidentId": "incident-11",
+          "relevance": 0.702
+        },
+        {
+          "incidentId": "incident-06",
+          "relevance": 0.379
+        },
+        {
+          "incidentId": "incident-24",
+          "relevance": 0.346
+        }
+      ]
+    },
+    {
+      "id": "a12",
+      "category": "answerable",
+      "expected": [
+        "incident-12"
+      ],
+      "rank": 1,
+      "expectedRelevance": 0.574,
+      "top": [
+        {
+          "incidentId": "incident-12",
+          "relevance": 0.574
+        },
+        {
+          "incidentId": "incident-03",
+          "relevance": 0.524
+        },
+        {
+          "incidentId": "incident-25",
+          "relevance": 0.495
+        }
+      ]
+    },
+    {
+      "id": "a13",
+      "category": "answerable",
+      "expected": [
+        "incident-13"
+      ],
+      "rank": 1,
+      "expectedRelevance": 0.623,
+      "top": [
+        {
+          "incidentId": "incident-13",
+          "relevance": 0.623
+        },
+        {
+          "incidentId": "incident-06",
+          "relevance": 0.524
+        },
+        {
+          "incidentId": "incident-20",
+          "relevance": 0.421
+        }
+      ]
+    },
+    {
+      "id": "a14",
+      "category": "answerable",
+      "expected": [
+        "incident-14"
+      ],
+      "rank": 1,
+      "expectedRelevance": 0.705,
+      "top": [
+        {
+          "incidentId": "incident-14",
+          "relevance": 0.705
+        },
+        {
+          "incidentId": "incident-23",
+          "relevance": 0.456
+        },
+        {
+          "incidentId": "incident-04",
+          "relevance": 0.426
+        }
+      ]
+    },
+    {
+      "id": "a15",
+      "category": "answerable",
+      "expected": [
+        "incident-15"
+      ],
+      "rank": 1,
+      "expectedRelevance": 0.718,
+      "top": [
+        {
+          "incidentId": "incident-15",
+          "relevance": 0.718
+        },
+        {
+          "incidentId": "incident-22",
+          "relevance": 0.361
+        },
+        {
+          "incidentId": "incident-20",
+          "relevance": 0.317
+        }
+      ]
+    },
+    {
+      "id": "a16",
+      "category": "answerable",
+      "expected": [
+        "incident-16"
+      ],
+      "rank": 1,
+      "expectedRelevance": 0.604,
+      "top": [
+        {
+          "incidentId": "incident-16",
+          "relevance": 0.604
+        },
+        {
+          "incidentId": "incident-08",
+          "relevance": 0.481
+        },
+        {
+          "incidentId": "incident-17",
+          "relevance": 0.388
+        }
+      ]
+    },
+    {
+      "id": "a17",
+      "category": "answerable",
+      "expected": [
+        "incident-17"
+      ],
+      "rank": 1,
+      "expectedRelevance": 0.523,
+      "top": [
+        {
+          "incidentId": "incident-17",
+          "relevance": 0.523
+        },
+        {
+          "incidentId": "incident-02",
+          "relevance": 0.298
+        },
+        {
+          "incidentId": "incident-16",
+          "relevance": 0.296
+        }
+      ]
+    },
+    {
+      "id": "a18",
+      "category": "answerable",
+      "expected": [
+        "incident-18"
+      ],
+      "rank": 1,
+      "expectedRelevance": 0.608,
+      "top": [
+        {
+          "incidentId": "incident-18",
+          "relevance": 0.608
+        },
+        {
+          "incidentId": "incident-20",
+          "relevance": 0.462
+        },
+        {
+          "incidentId": "incident-10",
+          "relevance": 0.369
+        }
+      ]
+    },
+    {
+      "id": "a19",
+      "category": "answerable",
+      "expected": [
+        "incident-19"
+      ],
+      "rank": 1,
+      "expectedRelevance": 0.474,
+      "top": [
+        {
+          "incidentId": "incident-19",
+          "relevance": 0.474
+        },
+        {
+          "incidentId": "incident-03",
+          "relevance": 0.329
+        },
+        {
+          "incidentId": "incident-01",
+          "relevance": 0.302
+        }
+      ]
+    },
+    {
+      "id": "a20",
+      "category": "answerable",
+      "expected": [
+        "incident-20"
+      ],
+      "rank": 1,
+      "expectedRelevance": 0.557,
+      "top": [
+        {
+          "incidentId": "incident-20",
+          "relevance": 0.557
+        },
+        {
+          "incidentId": "incident-07",
+          "relevance": 0.439
+        },
+        {
+          "incidentId": "incident-22",
+          "relevance": 0.393
+        }
+      ]
+    },
+    {
+      "id": "a21",
+      "category": "answerable",
+      "expected": [
+        "incident-21"
+      ],
+      "rank": 1,
+      "expectedRelevance": 0.657,
+      "top": [
+        {
+          "incidentId": "incident-21",
+          "relevance": 0.657
+        },
+        {
+          "incidentId": "incident-12",
+          "relevance": 0.467
+        },
+        {
+          "incidentId": "incident-11",
+          "relevance": 0.387
+        }
+      ]
+    },
+    {
+      "id": "a22",
+      "category": "answerable",
+      "expected": [
+        "incident-22"
+      ],
+      "rank": 1,
+      "expectedRelevance": 0.682,
+      "top": [
+        {
+          "incidentId": "incident-22",
+          "relevance": 0.682
+        },
+        {
+          "incidentId": "incident-15",
+          "relevance": 0.43
+        },
+        {
+          "incidentId": "incident-02",
+          "relevance": 0.408
+        }
+      ]
+    },
+    {
+      "id": "a23",
+      "category": "answerable",
+      "expected": [
+        "incident-23"
+      ],
+      "rank": 1,
+      "expectedRelevance": 0.663,
+      "top": [
+        {
+          "incidentId": "incident-23",
+          "relevance": 0.663
+        },
+        {
+          "incidentId": "incident-04",
+          "relevance": 0.464
+        },
+        {
+          "incidentId": "incident-14",
+          "relevance": 0.431
+        }
+      ]
+    },
+    {
+      "id": "a24",
+      "category": "answerable",
+      "expected": [
+        "incident-24"
+      ],
+      "rank": 1,
+      "expectedRelevance": 0.501,
+      "top": [
+        {
+          "incidentId": "incident-24",
+          "relevance": 0.501
+        },
+        {
+          "incidentId": "incident-06",
+          "relevance": 0.402
+        },
+        {
+          "incidentId": "incident-11",
+          "relevance": 0.218
+        }
+      ]
+    },
+    {
+      "id": "a25",
+      "category": "answerable",
+      "expected": [
+        "incident-25"
+      ],
+      "rank": 1,
+      "expectedRelevance": 0.531,
+      "top": [
+        {
+          "incidentId": "incident-25",
+          "relevance": 0.531
+        },
+        {
+          "incidentId": "incident-12",
+          "relevance": 0.398
+        },
+        {
+          "incidentId": "incident-01",
+          "relevance": 0.381
+        }
+      ]
+    },
+    {
+      "id": "n01",
+      "category": "near_miss",
+      "expected": [],
+      "rank": null,
+      "expectedRelevance": null,
+      "top": [
+        {
+          "incidentId": "incident-10",
+          "relevance": 0.332
+        },
+        {
+          "incidentId": "incident-20",
+          "relevance": 0.302
+        },
+        {
+          "incidentId": "incident-12",
+          "relevance": 0.264
+        }
+      ]
+    },
+    {
+      "id": "n02",
+      "category": "near_miss",
+      "expected": [],
+      "rank": null,
+      "expectedRelevance": null,
+      "top": [
+        {
+          "incidentId": "incident-03",
+          "relevance": 0.349
+        },
+        {
+          "incidentId": "incident-16",
+          "relevance": 0.31
+        },
+        {
+          "incidentId": "incident-05",
+          "relevance": 0.309
+        }
+      ]
+    },
+    {
+      "id": "n03",
+      "category": "near_miss",
+      "expected": [],
+      "rank": null,
+      "expectedRelevance": null,
+      "top": [
+        {
+          "incidentId": "incident-20",
+          "relevance": 0.371
+        },
+        {
+          "incidentId": "incident-06",
+          "relevance": 0.28
+        },
+        {
+          "incidentId": "incident-07",
+          "relevance": 0.246
+        }
+      ]
+    },
+    {
+      "id": "n04",
+      "category": "near_miss",
+      "expected": [],
+      "rank": null,
+      "expectedRelevance": null,
+      "top": [
+        {
+          "incidentId": "incident-19",
+          "relevance": 0.367
+        },
+        {
+          "incidentId": "incident-07",
+          "relevance": 0.311
+        },
+        {
+          "incidentId": "incident-16",
+          "relevance": 0.296
+        }
+      ]
+    },
+    {
+      "id": "n05",
+      "category": "near_miss",
+      "expected": [],
+      "rank": null,
+      "expectedRelevance": null,
+      "top": [
+        {
+          "incidentId": "incident-05",
+          "relevance": 0.339
+        },
+        {
+          "incidentId": "incident-16",
+          "relevance": 0.339
+        },
+        {
+          "incidentId": "incident-14",
+          "relevance": 0.338
+        }
+      ]
+    },
+    {
+      "id": "o01",
+      "category": "off_topic",
+      "expected": [],
+      "rank": null,
+      "expectedRelevance": null,
+      "top": [
+        {
+          "incidentId": "incident-21",
+          "relevance": 0.368
+        },
+        {
+          "incidentId": "incident-10",
+          "relevance": 0.208
+        },
+        {
+          "incidentId": "incident-12",
+          "relevance": 0.204
+        }
+      ]
+    },
+    {
+      "id": "o02",
+      "category": "off_topic",
+      "expected": [],
+      "rank": null,
+      "expectedRelevance": null,
+      "top": [
+        {
+          "incidentId": "incident-04",
+          "relevance": 0.217
+        },
+        {
+          "incidentId": "incident-23",
+          "relevance": 0.172
+        },
+        {
+          "incidentId": "incident-12",
+          "relevance": 0.172
+        }
+      ]
+    },
+    {
+      "id": "o03",
+      "category": "off_topic",
+      "expected": [],
+      "rank": null,
+      "expectedRelevance": null,
+      "top": [
+        {
+          "incidentId": "incident-15",
+          "relevance": 0.102
+        },
+        {
+          "incidentId": "incident-25",
+          "relevance": 0.068
+        },
+        {
+          "incidentId": "incident-19",
+          "relevance": 0.062
+        }
+      ]
+    },
+    {
+      "id": "o04",
+      "category": "off_topic",
+      "expected": [],
+      "rank": null,
+      "expectedRelevance": null,
+      "top": [
+        {
+          "incidentId": "incident-02",
+          "relevance": 0.188
+        },
+        {
+          "incidentId": "incident-23",
+          "relevance": 0.154
+        },
+        {
+          "incidentId": "incident-18",
+          "relevance": 0.116
+        }
+      ]
+    },
+    {
+      "id": "o05",
+      "category": "off_topic",
+      "expected": [],
+      "rank": null,
+      "expectedRelevance": null,
+      "top": [
+        {
+          "incidentId": "incident-21",
+          "relevance": 0.091
+        },
+        {
+          "incidentId": "incident-16",
+          "relevance": 0.08
+        },
+        {
+          "incidentId": "incident-25",
+          "relevance": 0.075
+        }
+      ]
+    }
+  ]
+}

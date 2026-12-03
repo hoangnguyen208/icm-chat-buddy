@@ -65,7 +65,10 @@ builder.Services.AddProblemDetails();
 builder.Services.AddOpenApi();
 builder.Services.AddOllamaResilienceHandler();
 builder.Services.AddSingleton(_ => new IncidentCatalog(Path.Combine(AppContext.BaseDirectory, "Data", "incidents.json")));
-builder.Services.AddSingleton<IIncidentRetriever>(sp => ActivatorUtilities.CreateInstance<IncidentRetriever>(sp, scoreKind));
+var retrievalOptions = (builder.Configuration.GetSection("Retrieval").Get<RetrievalOptions>() ?? new RetrievalOptions())
+    with { ScoreKind = scoreKind };
+builder.Services.AddSingleton(retrievalOptions);
+builder.Services.AddSingleton<IIncidentRetriever, IncidentRetriever>();
 builder.Services.AddSingleton<IcmAssistant>();
 
 var app = builder.Build();
