@@ -1,8 +1,9 @@
-﻿using System.Net.ServerSentEvents;
+using System.Net.ServerSentEvents;
 using System.Runtime.CompilerServices;
 using System.Threading.Channels;
 using IcmChatApi.Answering;
 using IcmChatApi.Conversations;
+using IcmChatApi.Investigation;
 using IcmChatApi.Models;
 using IcmChatApi.RateLimiting;
 using Microsoft.AspNetCore.Mvc;
@@ -33,11 +34,28 @@ public sealed class ChatController : ControllerBase
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status429TooManyRequests)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status502BadGateway)]
-    public async Task<ActionResult<ChatAnswer>> Ask(ChatRequest request, CancellationToken cancellationToken)
+    public Task<ActionResult<ChatAnswer>> Ask(ChatRequest request, CancellationToken cancellationToken) =>
+        RespondAsync(() => AnswerTurnAsync(request, cancellationToken), cancellationToken);
+
+    /// <summary>
+    /// For reports with several problems: splits the report into symptoms, searches each, then answers with the same
+    /// validation as POST /api/chat. Slower (one extra model call); the response lists the searches made.
+    /// </summary>
+    [HttpPost("investigate")]
+    [ProducesResponseType<ChatAnswer>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status429TooManyRequests)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status502BadGateway)]
+    public Task<ActionResult<ChatAnswer>> Investigate(
+        ChatRequest request, [FromServices] IncidentInvestigator investigator, CancellationToken cancellationToken) =>
+        RespondAsync(() => AnswerTurnAsync(request, cancellationToken, investigator: investigator), cancellationToken);
+
+    /// <summary>Maps the answer step's failures to responses, identically for every JSON endpoint.</summary>
+    private async Task<ActionResult<ChatAnswer>> RespondAsync(Func<Task<ChatAnswer>> turn, CancellationToken cancellationToken)
     {
         try
         {
-            return Ok(await AnswerTurnAsync(request, cancellationToken));
+            return Ok(await turn());
         }
         catch (AnswerFormatException ex)
         {
@@ -138,17 +156,27 @@ public sealed class ChatController : ControllerBase
 
     /// <summary>One conversation turn, shared by both endpoints: load history, answer, remember the turn.</summary>
     private async Task<ChatAnswer> AnswerTurnAsync(
-        ChatRequest request, CancellationToken ct, Func<IReadOnlyList<IcmSearchResult>, ValueTask>? onRetrieved = null)
+        ChatRequest request, CancellationToken ct, Func<IReadOnlyList<IcmSearchResult>, ValueTask>? onRetrieved = null,
+        IncidentInvestigator? investigator = null)
     {
         // An unknown or expired id simply starts over with no history, under the id the client sent.
         var conversationId = request.ConversationId ?? Guid.NewGuid().ToString("N");
         var history = request.ConversationId is null ? [] : await _conversations.GetAsync(conversationId, ct);
 
-        var answer = await _assistant.AskAsync(request.Query, ct, onRetrieved, history);
+        ValidatedAnswer answer;
+        IReadOnlyList<string>? searches = null;
+        if (investigator is null)
+        {
+            answer = await _assistant.AskAsync(request.Query, ct, onRetrieved, history);
+        }
+        else
+        {
+            (answer, searches) = await investigator.InvestigateAsync(request.Query, history, ct);
+        }
 
         await _conversations.AppendAsync(conversationId,
             new ConversationTurn(request.Query, answer.Diagnosis, answer.Citations.Select(c => c.IncidentId).ToList()), ct);
-        return ChatAnswer.From(answer, conversationId);
+        return ChatAnswer.From(answer, conversationId, searches);
     }
 
     private static SseItem<object> Error(int status, string title, string detail) =>

@@ -52,7 +52,24 @@ public sealed class IcmAssistant
         // 1. Retrieve in code (not via a tool call): we must see the evidence before deciding to answer.
         history ??= [];
         var retrieved = await RetrieveAsync(question, history, ct);
-        _metrics.RecordRetrievedIncidents(retrieved.Count);
+        return await AnswerFromEvidenceAsync(question, retrieved, history, ct, onRetrieved);
+    }
+
+    /// <summary>
+    /// Steps 2-3 on evidence retrieved by the caller (e.g. the investigation workflow): refuse without a model call
+    /// when there is none, otherwise one typed call whose citations are validated against exactly this evidence.
+    /// </summary>
+    public async Task<ValidatedAnswer> AnswerFromEvidenceAsync(
+        string question, IReadOnlyList<IcmSearchResult> retrieved, IReadOnlyList<ConversationTurn> history,
+        CancellationToken ct, Func<IReadOnlyList<IcmSearchResult>, ValueTask>? onRetrieved = null,
+        bool recordOutcome = true)
+    {
+        // recordOutcome = false: the caller answers one request in several parts and records a single outcome itself.
+        if (recordOutcome)
+        {
+            _metrics.RecordRetrievedIncidents(retrieved.Count);
+        }
+
         if (onRetrieved is not null)
         {
             await onRetrieved(retrieved);
@@ -60,7 +77,11 @@ public sealed class IcmAssistant
         if (retrieved.Count == 0)
         {
             _logger.LogInformation("No relevant incidents retrieved; refusing without calling the model");
-            _metrics.RecordAnswer(AnswerOutcome.RefusedNothingRetrieved);
+            if (recordOutcome)
+            {
+                _metrics.RecordAnswer(AnswerOutcome.RefusedNothingRetrieved);
+            }
+
             return AnswerValidator.Refusal();
         }
 
@@ -84,12 +105,20 @@ public sealed class IcmAssistant
         }
         catch (AnswerFormatException)
         {
-            _metrics.RecordAnswer(AnswerOutcome.InvalidModelOutput);
+            if (recordOutcome)
+            {
+                _metrics.RecordAnswer(AnswerOutcome.InvalidModelOutput);
+            }
+
             throw;
         }
         catch (ModelBusyException)
         {
-            _metrics.RecordAnswer(AnswerOutcome.RejectedBusy);
+            if (recordOutcome)
+            {
+                _metrics.RecordAnswer(AnswerOutcome.RejectedBusy);
+            }
+
             throw;
         }
 
@@ -110,7 +139,10 @@ public sealed class IcmAssistant
                 retrieved.Count, retrieved.Select(r => r.IncidentId));
         }
 
-        _metrics.RecordAnswer(validated.Answered ? AnswerOutcome.Answered : AnswerOutcome.RefusedNoValidCitation);
+        if (recordOutcome)
+        {
+            _metrics.RecordAnswer(validated.Answered ? AnswerOutcome.Answered : AnswerOutcome.RefusedNoValidCitation);
+        }
 
         // Token counts as reported by the provider; a cached response reports the usage of the original call.
         _logger.LogInformation(

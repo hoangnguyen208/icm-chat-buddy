@@ -1,6 +1,7 @@
 using System.Text.Json.Serialization;
 using IcmChatApi.Answering;
 using IcmChatApi.Conversations;
+using IcmChatApi.Investigation;
 using IcmChatApi.Extensions;
 using IcmChatApi.Incidents;
 using IcmChatApi.Models;
@@ -82,6 +83,8 @@ builder.Services.AddSingleton<IIncidentRetriever, IncidentRetriever>();
 builder.Services.AddSingleton<ChatMetrics>();
 builder.Services.AddSingleton<IConversationStore, DistributedConversationStore>();
 builder.Services.AddSingleton<IcmAssistant>();
+builder.Services.AddSingleton<SymptomSplitter>();
+builder.Services.AddSingleton<IncidentInvestigator>();
 
 var app = builder.Build();
 

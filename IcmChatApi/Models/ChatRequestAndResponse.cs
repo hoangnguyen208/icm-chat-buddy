@@ -24,16 +24,20 @@ public sealed record ChatAnswer(
     IReadOnlyList<string> RecommendedActions,
     IReadOnlyList<ChatCitation> Citations,
     Confidence Confidence,
-    string ConversationId)
+    string ConversationId,
+    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    IReadOnlyList<string>? Searches = null)
 {
     // Internal diagnostics (e.g. dropped hallucinated citation IDs) stay in logs, not in the public contract.
-    public static ChatAnswer From(ValidatedAnswer answer, string conversationId) => new(
+    /// <param name="searches">Investigation only: the searches that produced the evidence.</param>
+    public static ChatAnswer From(ValidatedAnswer answer, string conversationId, IReadOnlyList<string>? searches = null) => new(
         answer.Answered,
         answer.Diagnosis,
         answer.RecommendedActions,
         answer.Citations.Select(c => new ChatCitation(c.IncidentId, c.Title, c.Reason, c.Relevance)).ToList(),
         answer.Confidence,
-        conversationId);
+        conversationId,
+        searches);
 }
 
 public sealed record ChatCitation(string IncidentId, string? Title, string Reason, double? Relevance);

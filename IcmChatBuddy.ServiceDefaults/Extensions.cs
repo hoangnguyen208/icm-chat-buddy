@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
@@ -71,6 +71,8 @@ public static class Extensions
                 tracing.AddSource(builder.Environment.ApplicationName)
                     // Registered explicitly: the Ollama integration's own telemetry is disabled to avoid duplicate spans.
                     .AddSource(GenAiTelemetrySource)
+                    // App sources, e.g. the investigation workflow's spans (one per workflow step).
+                    .AddSource("IcmChatBuddy.*")
                     .AddAspNetCoreInstrumentation(tracing =>
                         // Exclude health check requests from tracing
                         tracing.Filter = context =>

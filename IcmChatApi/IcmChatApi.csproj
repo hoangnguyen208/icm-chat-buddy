@@ -17,6 +17,7 @@
            MissingMethodException (VectorSearchOptions.get_OldFilter). 1.15 needs only VectorData 9.7 and M.E.AI 10.6.
            Upgrade together with the connectors. -->
       <PackageReference Include="Microsoft.Agents.AI" Version="1.15.0" />
+      <PackageReference Include="Microsoft.Agents.AI.Workflows" Version="1.15.0" />
         <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.15" />
         <PackageReference Include="Microsoft.SemanticKernel.Connectors.AzureAISearch" Version="1.74.0-preview" />
         <PackageReference Include="Microsoft.SemanticKernel.Connectors.SqliteVec" Version="1.74.0-preview" />
